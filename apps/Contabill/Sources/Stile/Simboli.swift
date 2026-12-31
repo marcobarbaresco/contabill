@@ -4,6 +4,7 @@ nonisolated enum Simbolo {
     static let riepilogo = "chart.bar.fill"
     static let abbonamenti = "arrow.triangle.2.circlepath"
     static let addebiti = "list.bullet.rectangle.portrait"
+    static let cerca = "magnifyingglass"
 
     static let aggiungi = "plus"
     static let calendario = "calendar"
@@ -43,7 +44,7 @@ nonisolated enum Simbolo {
     static let lucchetto = "lock.fill"
 
     static let tutti = [
-        riepilogo, abbonamenti, addebiti, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
+        riepilogo, abbonamenti, addebiti, cerca, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
         modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, ricevuta, scansiona, foto,
         categorie, tag, metodi, avvisi, blocco, copie, attenzione, lucchetto,
     ]

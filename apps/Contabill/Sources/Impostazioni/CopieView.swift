@@ -14,16 +14,16 @@ struct CopieView: View {
         let libro = modello.libro
         List {
             Riquadro(Text("Esporta")) {
-                ShareLink(item: FileDaCondividere.excel(libro), preview: SharePreview("Contabill")) { Etichetta("File Excel", Simbolo.esporta) }
-                ShareLink(item: FileDaCondividere.csv(libro), preview: SharePreview("Contabill")) { Etichetta("File CSV", Simbolo.esporta) }
+                ShareLink(item: FileDaCondividere.excel(libro), preview: SharePreview("Contabill")) { Etichetta("File Excel", Simbolo.esporta, azione: true) }
+                ShareLink(item: FileDaCondividere.csv(libro), preview: SharePreview("Contabill")) { Etichetta("File CSV", Simbolo.esporta, azione: true) }
             } piede: {
                 Text("Tutti gli addebiti da sempre. Il file Excel ha anche un foglio con gli abbonamenti.")
             }
             .disabled(libro.dati.senzaServizi)
             Riquadro(Text("Copia di sicurezza")) {
-                ShareLink(item: FileDaCondividere.copia(libro), preview: SharePreview("Contabill")) { Etichetta("Crea una copia", Simbolo.esporta) }
+                ShareLink(item: FileDaCondividere.copia(libro), preview: SharePreview("Contabill")) { Etichetta("Crea una copia", Simbolo.esporta, azione: true) }
                     .disabled(libro.dati.senzaServizi)
-                Button { scegli = true } label: { Etichetta("Ripristina da una copia", Simbolo.importa) }
+                Button { scegli = true } label: { Etichetta("Ripristina da una copia", Simbolo.importa, azione: true) }
             } piede: {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("La copia contiene tutto, anche categorie, tag e prezzi. Salvala su iCloud Drive o dove preferisci: serve per passare a un altro telefono o a un’altra versione dell’app.")

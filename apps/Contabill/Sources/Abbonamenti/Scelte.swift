@@ -119,7 +119,7 @@ struct SceltaServizio: View {
         List {
             if !pulito.isEmpty, !esatto {
                 Riquadro {
-                    Button("Usa «\(pulito)»", systemImage: Simbolo.aggiungi) { fine(pulito, nil) }.fontWeight(.semibold)
+                    Button("Usa «\(pulito)»", systemImage: Simbolo.aggiungi) { fine(pulito, nil) }.azione()
                 }
             }
             if !miei.isEmpty {

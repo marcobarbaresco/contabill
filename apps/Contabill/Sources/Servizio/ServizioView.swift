@@ -32,9 +32,6 @@ struct ServizioView: View {
             }
         }
         .elencoContabill()
-        #if DEBUG
-        .defaultScrollAnchor(Esempio.dalFondo ? .bottom : nil)
-        #endif
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -56,7 +53,7 @@ struct ServizioView: View {
     // MARK: Testata
 
     private func testata(_ scheda: SchedaServizio) -> some View {
-        Section {
+        Testata {
             VStack(alignment: .leading, spacing: 14) {
                 HStack(spacing: 14) {
                     Tessera(scheda.servizio.nome, scheda.categoria?.tinta, lato: 64)
@@ -69,8 +66,6 @@ struct ServizioView: View {
                     AFlusso { ForEach(scheda.tag) { Pillola(testo: $0.nome) } }.foregroundStyle(.testo)
                 }
             }
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
         }
     }
 
@@ -173,7 +168,7 @@ struct ServizioView: View {
                         filtro.servizi = [id]
                         navigazione.mostraAddebiti(filtro)
                     }
-                    .fontWeight(.semibold)
+                    .azione()
                 }
             }
         }

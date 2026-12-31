@@ -30,7 +30,7 @@ struct ImpostazioniView: View {
             } piede: {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Tutto resta sul telefono e nel backup del telefono. L’app non invia nulla.")
-                    Text(verbatim: "Contabill \(VersioneApp(info: Bundle.main.infoDictionary ?? [:]).etichetta)")
+                    Text("Versione \(VersioneApp(info: Bundle.main.infoDictionary ?? [:]).etichetta)")
                 }
             }
         }
@@ -50,17 +50,23 @@ struct ImpostazioniView: View {
     }
 }
 
-/// Il nome di una voce con il suo simbolo.
+/// Il nome di una voce con il suo simbolo. Corallo se la voce fa subito qualcosa.
 struct Etichetta: View {
     private let nome: LocalizedStringKey
     private let simbolo: String
+    private let azione: Bool
 
-    init(_ nome: LocalizedStringKey, _ simbolo: String) {
+    init(_ nome: LocalizedStringKey, _ simbolo: String, azione: Bool = false) {
         self.nome = nome
         self.simbolo = simbolo
+        self.azione = azione
     }
 
     var body: some View {
-        Label { Text(nome).foregroundStyle(.testo) } icon: { Image(systemName: simbolo).foregroundStyle(.testoSecondario) }
+        if azione {
+            Label(nome, systemImage: simbolo).azione()
+        } else {
+            Label { Text(nome).foregroundStyle(.testo) } icon: { Image(systemName: simbolo).foregroundStyle(.testoSecondario) }
+        }
     }
 }

@@ -88,7 +88,9 @@ struct AddebitoView: View {
                             chiudi()
                             navigazione.mostra(servizio: servizio)
                         }
+                        .azione()
                         Button("Elimina addebito", role: .destructive) { chiediElimina = true }
+                            .azione(cancella: true)
                             .confirmationDialog("Eliminare questo addebito?", isPresented: $chiediElimina, titleVisibility: .visible) {
                                 Button("Elimina", role: .destructive) {
                                     let fatto: Void? = modello.esegui { $0.eliminaAddebiti([id], $1) }

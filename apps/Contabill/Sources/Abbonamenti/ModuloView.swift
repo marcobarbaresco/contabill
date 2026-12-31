@@ -93,14 +93,7 @@ struct ModuloView: View {
                     Button("Scarta", role: .destructive) { chiudi() }
                 }
         }
-        ToolbarItem(placement: .confirmationAction) {
-            Button("Salva") { salva() }
-                .fontWeight(.semibold)
-                .foregroundStyle(.suAccento)
-                .buttonStyle(.glassProminent)
-                .tint(.accentColor)
-                .disabled(!bozza.completa.problemi.isEmpty)
-        }
+        ToolbarItem(placement: .confirmationAction) { PulsantePrincipale(titolo: "Salva", attivo: bozza.completa.problemi.isEmpty, azione: salva) }
     }
 
     private func salva() {
@@ -152,7 +145,11 @@ struct ModuloView: View {
                         if Scanner.disponibile { Button("Scansiona un foglio", systemImage: Simbolo.scansiona) { scansiona = true } }
                         Button("Scegli un’immagine", systemImage: Simbolo.foto) { scegliFoto = true }
                     } label: {
-                        Label("Ricevuta", systemImage: Simbolo.ricevuta)
+                        // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
+                        HStack(spacing: 8) {
+                            Image(systemName: Simbolo.ricevuta).accessibilityHidden(true)
+                            Text("Ricevuta")
+                        }
                     }
                     .menuStyle(.button)
                     .buttonStyle(StileTenue(testo: .testo))
@@ -392,6 +389,7 @@ struct ModuloView: View {
     private var sezioneElimina: some View {
         Riquadro {
             Button("Elimina abbonamento", systemImage: Simbolo.elimina, role: .destructive) { chiediElimina = true }
+                .azione(cancella: true)
                 .confirmationDialog("Eliminare questo abbonamento?", isPresented: $chiediElimina, titleVisibility: .visible) {
                     Button("Elimina con i suoi addebiti", role: .destructive) { elimina() }
                 } message: {

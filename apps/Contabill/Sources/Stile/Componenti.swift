@@ -19,6 +19,7 @@ private struct ElencoContabill: ViewModifier {
     func body(content: Content) -> some View {
         content
             .listStyle(.insetGrouped)
+            .listSectionSpacing(18)
             .scrollContentBackground(.hidden)
             .background(inFoglio ? Color.sfondoFoglio : .sfondo)
             .foregroundStyle(.testo)
@@ -56,11 +57,12 @@ struct Riquadro<Contenuto: View, Piede: View>: View {
                     }
                 }
                 .textCase(nil)
+                .listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 8, trailing: 4))
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
             }
         } footer: {
-            piede.font(.subheadline).foregroundStyle(.testoSecondario)
+            piede.font(.subheadline).foregroundStyle(.testoSecondario).listRowInsets(EdgeInsets(top: 8, leading: 4, bottom: 0, trailing: 4))
         }
     }
 }
@@ -71,22 +73,33 @@ extension Riquadro where Piede == EmptyView {
     }
 }
 
-/// Un testo grande in cima a un elenco, fuori dalle schede.
+/// Un contenuto senza scheda in cima a un elenco. Sta nel titolo di una sezione
+/// vuota perché le righe vengono tagliate dagli angoli arrotondati.
+struct Testata<Contenuto: View>: View {
+    @ViewBuilder let contenuto: Contenuto
+
+    var body: some View {
+        Section {} header: {
+            contenuto
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .textCase(nil)
+                .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
+        }
+    }
+}
+
+/// Una cifra grande in cima a un elenco, con la sua spiegazione.
 struct Intestazione: View {
     let cifra: String
     let nota: String
 
     var body: some View {
-        Section {
+        Testata {
             VStack(alignment: .leading, spacing: 2) {
                 Text(cifra).font(.title.bold()).cifra(.dato)
                 Text(nota).font(.subheadline).foregroundStyle(.testoSecondario)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)
-            .listRowBackground(Color.clear)
-            .listRowInsets(EdgeInsets(top: 0, leading: 4, bottom: 0, trailing: 4))
-            .listRowSeparator(.hidden)
         }
     }
 }
@@ -208,6 +221,35 @@ struct ImportoConNota: View {
 
 // MARK: - Pulsanti e tag
 
+extension View {
+    /// Un'azione scritta su una riga: corallo perché si tocca, rossa se cancella.
+    func azione(cancella: Bool = false) -> some View { modifier(Azione(cancella: cancella)) }
+}
+
+private struct Azione: ViewModifier {
+    @Environment(\.isEnabled) private var attiva
+    let cancella: Bool
+
+    func body(content: Content) -> some View {
+        content.fontWeight(.semibold).foregroundStyle(cancella ? Color.red : .accentColor).opacity(attiva ? 1 : 0.45)
+    }
+}
+
+/// Il pulsante che conclude un pannello, in alto a destra.
+struct PulsantePrincipale: View {
+    let titolo: LocalizedStringKey
+    var attivo = true
+    let azione: () -> Void
+    @Environment(\.suAccentoFisso) private var colore
+
+    var body: some View {
+        Button(action: azione) { Text(titolo).fontWeight(.semibold).foregroundStyle(attivo ? colore : .testoSecondario) }
+            .buttonStyle(.glassProminent)
+            .tint(.accentColor)
+            .disabled(!attivo)
+    }
+}
+
 /// Una pillola con del testo, per i tag.
 struct Pillola: View {
     let testo: String
@@ -232,6 +274,8 @@ struct StileTenue: ButtonStyle {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(testo)
+            .lineLimit(1)
+            .fixedSize()
             .padding(.horizontal, 14)
             .frame(minHeight: 38)
             .background(.tenue, in: .capsule)
@@ -247,13 +291,15 @@ extension ButtonStyle where Self == StileTenue {
 /// Il pulsante principale di una schermata, nella barra in alto.
 struct PulsanteAggiungi: View {
     @Environment(Navigazione.self) private var navigazione
+    @Environment(\.suAccentoFisso) private var colore
 
     var body: some View {
-        Button("Nuovo abbonamento", systemImage: Simbolo.aggiungi) { navigazione.pannello = .nuovo(frase: "") }
-            .labelStyle(.iconOnly)
-            .foregroundStyle(.suAccento)
-            .buttonStyle(.glassProminent)
-            .tint(.accentColor)
+        Button { navigazione.pannello = .nuovo(frase: "") } label: {
+            Image(systemName: Simbolo.aggiungi).foregroundStyle(colore)
+        }
+        .buttonStyle(.glassProminent)
+        .tint(.accentColor)
+        .accessibilityLabel(Text("Nuovo abbonamento"))
     }
 }
 

@@ -4499,6 +4499,17 @@
         }
       }
     },
+    "Versione %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Version %@"
+          }
+        }
+      }
+    },
     "Viola" : {
       "extractionState" : "manual",
       "localizations" : {

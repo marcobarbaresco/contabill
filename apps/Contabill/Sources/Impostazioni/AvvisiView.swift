@@ -21,14 +21,15 @@ struct AvvisiView: View {
                     Button("Attivali nelle impostazioni del telefono") {
                         if let pagina = URL(string: UIApplication.openNotificationSettingsURLString) { apri(pagina) }
                     }
-                    .fontWeight(.semibold)
+                    .azione()
                 case .notDetermined:
-                    Button("Attiva gli avvisi") { Task { await Avvisi.chiediPermesso(); await aggiorna() } }.fontWeight(.semibold)
+                    Button("Attiva gli avvisi") { Task { await Avvisi.chiediPermesso(); await aggiorna() } }.azione()
                 default:
                     DatePicker(selection: ora, displayedComponents: .hourAndMinute) { Text("Ora degli avvisi").foregroundStyle(.testoSecondario) }
                     Button("Mandami un avviso di prova") {
                         Task { provaInviata = await Avvisi.prova() }
                     }
+                    .azione()
                 }
             } piede: {
                 if permesso == .denied {

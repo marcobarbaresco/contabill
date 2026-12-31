@@ -24,6 +24,10 @@ struct ContabillApp: App {
 final class Delegato: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
     func application(_ application: UIApplication, didFinishLaunchingWithOptions opzioni: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
         UNUserNotificationCenter.current().delegate = self
+        // I titoli della barra sarebbero neri: SwiftUI non dà modo di cambiarli.
+        let titoli: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor(named: "Testo") ?? .label]
+        UINavigationBar.appearance().titleTextAttributes = titoli
+        UINavigationBar.appearance().largeTitleTextAttributes = titoli
         return true
     }
 

@@ -14,20 +14,7 @@ struct AddebitiView: View {
         let libro = modello.libro
         let elenco = libro.elenco(navigazione.filtro)
         List(selection: $scelti) {
-            Section {
-                VStack(alignment: .leading, spacing: 14) {
-                    BarraFiltri(filtro: $navigazione.filtro, libro: libro, scegliDate: $scegliDate)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(elenco.totale.tutto.testo).font(.title.bold()).cifra(.dato)
-                        Text(nota(elenco, libro)).font(.subheadline).foregroundStyle(.testoSecondario)
-                    }
-                    .accessibilityElement(children: .combine)
-                    .padding(.horizontal, 4)
-                }
-                .listRowBackground(Color.clear)
-                .listRowInsets(EdgeInsets())
-                .selectionDisabled()
-            }
+            if !elenco.mesi.isEmpty { Intestazione(cifra: elenco.totale.tutto.testo, nota: nota(elenco, libro)) }
             ForEach(elenco.mesi) { mese in
                 Riquadro(Text(mese.mese.nome(oggi: libro.oggi)), valore: mese.totale.tutto.testo) {
                     ForEach(mese.voci) { voce in
@@ -39,6 +26,7 @@ struct AddebitiView: View {
         }
         .elencoContabill()
         .overlay { if elenco.mesi.isEmpty { vuoto(libro) } }
+        .safeAreaBar(edge: .top) { BarraFiltri(filtro: $navigazione.filtro, libro: libro, scegliDate: $scegliDate) }
         .environment(\.editMode, $modifica)
         .navigationTitle("Addebiti")
         .toolbarTitleDisplayMode(.inlineLarge)
@@ -64,7 +52,6 @@ struct AddebitiView: View {
             if navigazione.filtro.restringe { Button("Togli i filtri") { navigazione.filtro = Filtro(navigazione.filtro.periodo) } }
         }
         .foregroundStyle(.testo)
-        .padding(.top, 140)
     }
 
     // MARK: Barra
@@ -191,7 +178,8 @@ private struct BarraFiltri: View {
             .buttonStyle(.plain)
         }
         .scrollIndicators(.hidden)
-        .scrollClipDisabled()
+        .contentMargins(.horizontal, 16, for: .scrollContent)
+        .padding(.vertical, 6)
     }
 
     private func filtro(_ nome: LocalizedStringResource, _ voci: [(UUID, String)], _ scelte: Binding<Set<UUID>>) -> some View {

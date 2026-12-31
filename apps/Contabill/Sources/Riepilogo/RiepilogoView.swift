@@ -20,9 +20,6 @@ struct RiepilogoView: View {
                     AnnoInCifre(libro: libro)
                 }
                 .elencoContabill()
-                #if DEBUG
-                .defaultScrollAnchor(Esempio.dalFondo ? .bottom : nil)
-                #endif
             }
         }
         .navigationTitle("Riepilogo")
@@ -46,12 +43,12 @@ private struct Benvenuto: View {
         ContentUnavailableView {
             Label("Comincia da un abbonamento", systemImage: Simbolo.abbonamenti)
         } description: {
-            Text("Scrivi per esempio «Netflix 13,99 al mese dal 3 marzo». Contabill ricostruisce gli addebiti passati e ti avvisa prima dei prossimi.")
+            Text("Scrivi per esempio «Netflix 13,99 al mese dal 3 marzo». Contabill ricostruisce gli addebiti passati e ti avvisa prima dei prossimi.").foregroundStyle(.testoSecondario)
         } actions: {
             Button("Aggiungi il primo") { navigazione.pannello = .nuovo(frase: "") }
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(.suAccento)
-            Button("Ho una copia di sicurezza") { navigazione.apri(.copie) }
+            Button("Ho una copia di sicurezza") { navigazione.apri(.copie) }.azione()
         }
         .foregroundStyle(.testo)
         .frame(maxWidth: .infinity, maxHeight: .infinity)

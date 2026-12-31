@@ -40,4 +40,7 @@ extension Tinta {
 extension EnvironmentValues {
     /// Nei pannelli il tema scuro usa superfici un po' più chiare.
     @Entry var inFoglio = false
+    /// Il colore del testo sul corallo, fissato per il tema in uso. Dentro i pulsanti
+    /// di vetro il sistema cambia tema da solo, e `suAccento` diventerebbe bianco.
+    @Entry var suAccentoFisso = Color.white
 }

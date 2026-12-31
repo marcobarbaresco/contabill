@@ -6,6 +6,7 @@ struct Radice: View {
     @Environment(Modello.self) private var modello
     @Environment(Navigazione.self) private var navigazione
     @Environment(Blocco.self) private var blocco
+    @Environment(\.colorScheme) private var tema
 
     var body: some View {
         if blocco.appenaAperta {
@@ -30,7 +31,8 @@ struct Radice: View {
             Tab("Addebiti", systemImage: Simbolo.addebiti, value: Sezione.addebiti) {
                 Pila(sezione: .addebiti) { AddebitiView() }
             }
-            Tab(value: Sezione.cerca, role: .search) {
+            // Con questo ruolo sta staccata dalle altre, come nel progetto grafico.
+            Tab("Cerca", systemImage: Simbolo.cerca, value: Sezione.cerca, role: .prominent) {
                 Pila(sezione: .cerca) { CercaView() }
             }
         }
@@ -42,8 +44,9 @@ struct Radice: View {
         } message: {
             Text(modello.errore ?? "")
         }
+        .environment(\.suAccentoFisso, Color(uiColor: UIColor(named: "SuAccento")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: tema == .dark ? .dark : .light)) ?? .white))
         #if DEBUG
-        .task { Esempio.apri(in: navigazione, modello) }
+        .task { await Esempio.apri(in: navigazione, modello) }
         #endif
     }
 }

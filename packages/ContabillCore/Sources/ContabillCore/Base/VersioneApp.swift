@@ -8,7 +8,6 @@ public struct VersioneApp: Equatable, Sendable {
         build = info["CFBundleVersion"] as? String ?? "?"
     }
 
-    public var etichetta: String {
-        "Versione \(versione) (\(build))"
-    }
+    /// Per esempio 0.2.0 (12).
+    public var etichetta: String { "\(versione) (\(build))" }
 }

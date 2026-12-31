@@ -58,9 +58,9 @@ struct CollegamentoDisdetta: View {
 
     var body: some View {
         if let pagina = servizio.paginaDisdetta.flatMap(URL.init(string:)), pagina.scheme?.hasPrefix("http") == true {
-            Link(destination: pagina) { Label("Apri la pagina per disdire", systemImage: Simbolo.pagina).frame(maxWidth: .infinity) }.fontWeight(.semibold)
+            Link(destination: pagina) { Label("Apri la pagina per disdire", systemImage: Simbolo.pagina).frame(maxWidth: .infinity) }.azione()
         } else if let ricerca = ServiziNoti.ricercaDisdetta(servizio.nome) {
-            Link(destination: ricerca) { Label("Cerca come disdire", systemImage: Simbolo.pagina).frame(maxWidth: .infinity) }.fontWeight(.semibold)
+            Link(destination: ricerca) { Label("Cerca come disdire", systemImage: Simbolo.pagina).frame(maxWidth: .infinity) }.azione()
         }
     }
 }
@@ -121,13 +121,6 @@ struct BarraPannello: ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
             Button("Chiudi", systemImage: Simbolo.chiudi) { chiudi() }.labelStyle(.iconOnly)
         }
-        ToolbarItem(placement: .confirmationAction) {
-            Button(conferma, action: azione)
-                .fontWeight(.semibold)
-                .foregroundStyle(.suAccento)
-                .buttonStyle(.glassProminent)
-                .tint(.accentColor)
-                .disabled(!attivo)
-        }
+        ToolbarItem(placement: .confirmationAction) { PulsantePrincipale(titolo: conferma, attivo: attivo, azione: azione) }
     }
 }

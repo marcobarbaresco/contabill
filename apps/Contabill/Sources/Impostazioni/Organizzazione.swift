@@ -17,7 +17,7 @@ struct CategorieView: View {
                     Button { aperta = categoria } label: {
                         HStack(spacing: 12) {
                             Tessera(categoria.nome, categoria.tinta)
-                            Text(categoria.nome).foregroundStyle(.testo)
+                            Text(categoria.nome).foregroundStyle(.testo).alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
                             Spacer()
                             Text(verbatim: "\(libro.servizi.count { $0.categoria == categoria.id })").foregroundStyle(.testoSecondario).monospacedDigit()
                             Freccia()
@@ -89,6 +89,7 @@ private struct SchedaCategoria: View {
                 if esiste, !altre.isEmpty {
                     Riquadro {
                         Button("Elimina categoria", role: .destructive) { elimina = true }
+                            .azione(cancella: true)
                             .confirmationDialog("Dove sposto i suoi servizi?", isPresented: $elimina, titleVisibility: .visible) {
                                 ForEach(altre) { altra in
                                     Button(altra.nome) {
@@ -266,7 +267,7 @@ private struct SchedaMetodo: View {
                             navigazione.apri(.metodo(metodo.id))
                         } label: {
                             HStack {
-                                Text("Vedi i \(abbonamenti.count) abbonamenti")
+                                Text("Vedi i \(abbonamenti.count) abbonamenti").azione()
                                 Spacer()
                                 Freccia()
                             }
@@ -276,6 +277,7 @@ private struct SchedaMetodo: View {
                 if esiste {
                     Riquadro {
                         Button("Elimina metodo", role: .destructive) { elimina = true }
+                            .azione(cancella: true)
                             .confirmationDialog("Con che cosa lo sostituisco?", isPresented: $elimina, titleVisibility: .visible) {
                                 ForEach(libro.metodi.filter { $0.id != metodo.id }) { altro in Button(altro.nome) { togli(sostituendoCon: altro.id) } }
                                 Button("Con nessuno", role: .destructive) { togli(sostituendoCon: nil) }
@@ -356,7 +358,7 @@ struct AbbonamentiDelMetodo: View {
                                 Button(altro.nome) { withAnimation { modello.esegui { $0.assegna(metodo: altro.id, a: voci.map(\.servizio.id), $1) } } }
                             }
                         }
-                        .fontWeight(.semibold)
+                        .azione()
                     }
                 }
             }

@@ -1,6 +1,7 @@
 #!/bin/bash
-# Avvia l'app nel simulatore con i dati di esempio e fotografa le schermate, in
-# chiaro e in scuro. Senza un Mac è l'unico modo di vederle prima del telefono.
+# Avvia l'app nel simulatore con i dati di esempio e fotografa le schermate: tutte in
+# chiaro e in scuro, qualcuna in inglese e con i caratteri molto grandi. Senza un Mac
+# è l'unico modo di vederle prima del telefono.
 #
 # Uso: schermate.sh <Contabill.app> <cartella di uscita>
 # Solo la build Debug conosce gli argomenti -esempio e -schermata.
@@ -8,8 +9,11 @@ set -euo pipefail
 app=$1
 uscita=$2
 bundle=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
-schermate=(riepilogo riepilogo-fondo abbonamenti addebiti servizio servizio-fondo nuovo nuovo-frase da-confermare
-           calendario cerca impostazioni categorie disdetta addebito vuota)
+schermate=(riepilogo riepilogo-fondo abbonamenti abbonamenti-fondo addebiti servizio servizio-fondo prezzi nuovo nuovo-frase
+           nuovo-fondo modifica-fondo disdetta pausa addebito da-confermare calendario cerca impostazioni categorie tag metodi
+           avvisi copie vuota)
+principali=(riepilogo abbonamenti addebiti servizio nuovo-frase)
+registro=$(mktemp)
 mkdir -p "$uscita"
 
 telefono=$(xcrun simctl list devices available --json | python3 -c '
@@ -23,19 +27,26 @@ xcrun simctl bootstatus "$telefono" -b > /dev/null
 xcrun simctl status_bar "$telefono" override --time "9:41" --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3
 xcrun simctl install "$telefono" "$app"
 
+# fotografa <schermata> <nome del file> <lingua> <paese>
+fotografa() {
+  xcrun simctl terminate "$telefono" "$bundle" 2> /dev/null || true
+  : > "$registro"
+  xcrun simctl launch --console-pty "$telefono" "$bundle" -esempio -schermata "$1" -AppleLanguages "($3)" -AppleLocale "$4" > "$registro" 2>&1 &
+  # L'app scrive quando la schermata è ferma: il simulatore a volte è molto lento.
+  for _ in $(seq 45); do grep -q "SCHERMATA PRONTA" "$registro" && break; sleep 1; done
+  grep -q "SCHERMATA PRONTA" "$registro" || echo "::warning::La schermata $1 non si è aperta in tempo"
+  grep "SIMBOLO MANCANTE" "$registro" | sort -u || true
+  xcrun simctl io "$telefono" screenshot --type=png "$uscita/$2.png" 2> /dev/null
+  sips -s format jpeg -s formatOptions 80 --resampleWidth 804 "$uscita/$2.png" --out "$uscita/$2.jpg" > /dev/null
+  rm "$uscita/$2.png"
+}
+
 for tema in light dark; do
   xcrun simctl ui "$telefono" appearance "$tema"
-  for schermata in "${schermate[@]}"; do
-    # Se una schermata non si apre, le altre servono lo stesso.
-    xcrun simctl terminate "$telefono" "$bundle" 2> /dev/null || true
-    if ! xcrun simctl launch "$telefono" "$bundle" -esempio -schermata "$schermata" -AppleLanguages "(it)" -AppleLocale it_IT > /dev/null; then
-      echo "::warning::La schermata $schermata non si è aperta"
-      continue
-    fi
-    sleep "${ATTESA:-6}"
-    xcrun simctl io "$telefono" screenshot --type=png "$uscita/$schermata-$tema.png" 2> /dev/null
-    sips -s format jpeg -s formatOptions 80 --resampleWidth 804 "$uscita/$schermata-$tema.png" --out "$uscita/$schermata-$tema.jpg" > /dev/null
-    rm "$uscita/$schermata-$tema.png"
-  done
+  for schermata in "${schermate[@]}"; do fotografa "$schermata" "$schermata-$tema" it it_IT; done
 done
-ls "$uscita"
+xcrun simctl ui "$telefono" appearance light
+for schermata in "${principali[@]}"; do fotografa "$schermata" "$schermata-inglese" en en_US; done
+xcrun simctl ui "$telefono" content_size accessibility-large
+for schermata in "${principali[@]}"; do fotografa "$schermata" "$schermata-grande" it it_IT; done
+ls "$uscita" | wc -l

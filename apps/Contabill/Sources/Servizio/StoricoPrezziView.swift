@@ -48,7 +48,7 @@ struct StoricoPrezziView: View {
                     }
                 }
                 DatePicker(selection: $dal.comeData, displayedComponents: .date) { Text("Dal").foregroundStyle(.testoSecondario) }
-                Button("Aggiungi") { aggiungi() }.fontWeight(.semibold).disabled(costo == nil)
+                Button("Aggiungi") { aggiungi() }.azione().disabled(costo == nil)
             }
         }
         .elencoContabill()
