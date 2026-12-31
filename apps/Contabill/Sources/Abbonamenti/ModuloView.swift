@@ -183,7 +183,12 @@ struct ModuloView: View {
     }
 
     private func leggiFrase() async {
-        guard modifica == nil, !frase.isEmpty else { return }
+        guard modifica == nil else { return }
+        guard !frase.isEmpty else {
+            // Cancellata la frase, se ne va anche ciò che aveva compilato.
+            if compilati > 0 { applica(SchedaLetta()) }
+            return
+        }
         try? await Task.sleep(for: .milliseconds(350))
         guard !Task.isCancelled else { return }
         let regole = Lettore(modello.libro).leggi(frase)
@@ -325,8 +330,11 @@ struct ModuloView: View {
                 Text("Prova gratuita").foregroundStyle(.testoSecondario)
             }
             if let fineProva = bozza.modulo.fineProva {
-                DatePicker(selection: Binding { fineProva } set: { bozza.modulo.fineProva = $0 }.comeData,
-                           in: bozza.modulo.inizio.istante()..., displayedComponents: .date) {
+                let scelta = Binding { fineProva } set: { nuova in
+                    aMano.insert(.prova)
+                    bozza.modulo.fineProva = nuova
+                }
+                DatePicker(selection: scelta.comeData, in: bozza.modulo.inizio.istante()..., displayedComponents: .date) {
                     Text("Primo addebito").foregroundStyle(.testoSecondario)
                 }
             }
