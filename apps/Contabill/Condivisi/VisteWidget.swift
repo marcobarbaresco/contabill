@@ -96,14 +96,18 @@ struct VistaRinnovi: View {
             case .accessoryInline:
                 Text("\(prima.nome) \(prima.data.relativa(oggi: giornata.oggi).lowercased()), \(prima.euro.testo)")
             case .accessoryRectangular:
-                VStack(alignment: .leading, spacing: 1) {
+                // Due rinnovi in settantadue punti di altezza: di più non ci sta.
+                VStack(alignment: .leading, spacing: 3) {
                     ForEach(voci) { voce in
-                        HStack {
-                            Text(voce.nome).font(.headline).widgetAccentable()
-                            Spacer(minLength: 4)
-                            Text(voce.euro.testo).monospacedDigit()
+                        VStack(alignment: .leading, spacing: 0) {
+                            HStack(spacing: 4) {
+                                Text(voce.nome).fontWeight(.semibold).widgetAccentable()
+                                Spacer(minLength: 0)
+                                Text(voce.euro.testo).monospacedDigit().layoutPriority(1)
+                            }
+                            .font(.subheadline)
+                            Text(quando(voce)).font(.caption2).foregroundStyle(.secondary)
                         }
-                        Text(quando(voce)).font(.caption).foregroundStyle(.secondary)
                     }
                 }
                 .lineLimit(1)
