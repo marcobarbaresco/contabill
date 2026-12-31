@@ -1,0 +1,264 @@
+import XCTest
+@testable import ContabillCore
+
+/// I numeri delle schermate approvate, ricostruiti dall'archivio di esempio.
+final class LibroTests: XCTestCase {
+    private let libro: Libro = {
+        let (dati, quando) = Dati.esempio()
+        return Libro(dati, oggi: quando.oggi)
+    }()
+
+    private func servizio(_ nome: String) -> UUID { libro.dati.servizio(chiamato: nome)!.id }
+    private func nomi(_ voci: [VoceAbbonamento]) -> [String] { voci.map(\.servizio.nome) }
+
+    func testRiepilogoDelMese() {
+        let dicembre = libro.mese(MeseCivile(anno: 2026, mese: 12)!)
+        XCTAssertEqual(dicembre.totale.tutto, Euro(138_81))
+        XCTAssertEqual(dicembre.totale.addebitato, Euro(100_92))
+        XCTAssertEqual(dicembre.totale.previsto, Euro(37_89))
+        XCTAssertEqual(dicembre.totale.daConfermare, Euro(24_95))
+        XCTAssertEqual(dicembre.giorni.map(\.giorno), [1, 3, 12, 15, 18, 22, 28, 30])
+        XCTAssertEqual(dicembre.giorni.map { $0.voci[0].stato },
+                       [.confermato, .confermato, .confermato, .confermato, .daConfermare, .daConfermare, .previsto, .previsto])
+    }
+
+    func testRiepilogoDellAnno() {
+        let anno = libro.anno(2026)
+        XCTAssertEqual(anno.totale.tutto, Euro(1_752_79))
+        XCTAssertEqual(anno.mesi.map(\.totale.tutto.centesimi),
+                       [155_76, 105_86, 341_86, 127_82, 127_82, 138_81, 99_81, 99_81, 138_81, 138_81, 138_81, 138_81])
+        XCTAssertEqual(anno.picco?.servizio, servizio("Assicurazione auto"))
+        XCTAssertEqual(anno.picco?.euro, Euro(236_00))
+        XCTAssertEqual(anno.picco?.data.mese, 3)
+    }
+
+    func testCostoMensile() {
+        let elenco = libro.abbonamenti()
+        XCTAssertEqual(elenco.costoMensile, Euro(151_65))
+        XCTAssertEqual(elenco.attivi, 9)
+        XCTAssertEqual(nomi(elenco.entro7Giorni), ["Telefono", "Fibra di casa", "Palestra", "Netflix"])
+        XCTAssertEqual(nomi(elenco.piuAvanti),
+                       ["Audible", "Amazon Prime", "Spotify", "Disney+", "iCloud+", "Canva", "Assicurazione auto"])
+        XCTAssertEqual(elenco.piuAvanti[0].stato, .inProva(fino: "2027-01-05"))
+        XCTAssertEqual(elenco.piuAvanti[1].termineVicino, TermineDisdetta(entro: "2027-01-08", rinnovo: "2027-01-09"))
+        XCTAssertEqual(elenco.piuAvanti[3].stato, .disdetto(fino: "2027-01-15"))
+        XCTAssertNil(elenco.piuAvanti[6].termineVicino, "Il 13 marzo è ancora lontano")
+    }
+
+    func testUltimiTreMesi() {
+        let elenco = libro.elenco(Filtro(.ultimi(3)))
+        XCTAssertEqual(elenco.giorni, "2026-10-01"..."2026-12-31")
+        XCTAssertEqual(elenco.totale.tutto, Euro(416_43))
+        XCTAssertEqual(elenco.totale.previsto, Euro(37_89))
+        XCTAssertEqual(elenco.mesi.map(\.mese.mese), [12, 11, 10])
+        XCTAssertEqual(elenco.mesi[0].voci.map(\.data.giorno), [30, 28, 22, 18, 15, 12, 3, 1])
+        XCTAssertEqual(elenco.mesi[1].totale.tutto, Euro(138_81))
+    }
+
+    func testSchedaDiNetflix() {
+        let scheda = libro.scheda(servizio("Netflix"))!
+        XCTAssertEqual(scheda.speso.tutto, Euro(456_66))
+        XCTAssertEqual(scheda.speso.avvenuti, 34)
+        XCTAssertEqual(scheda.anni.map(\.anno), [2026, 2025, 2024])
+        XCTAssertEqual(scheda.anni.map(\.totale.centesimi), [167_88, 158_88, 129_90])
+        XCTAssertEqual(scheda.principale?.prossimo, "2027-01-03")
+        XCTAssertEqual(scheda.termine?.entro, "2027-01-02")
+        XCTAssertEqual(scheda.dal, "2024-03-03")
+        XCTAssertEqual(scheda.prezzi.map(\.dal), ["2024-03-03", "2025-10-03"])
+        XCTAssertEqual(scheda.prezzi.last?.variazione, 77)
+        XCTAssertEqual(scheda.addebiti.prefix(3).map(\.data), ["2026-12-03", "2026-11-03", "2026-10-03"])
+        XCTAssertEqual(Set(scheda.tag.map(\.nome)), ["famiglia", "streaming"])
+    }
+
+    func testDaControllare() {
+        XCTAssertEqual(libro.daControllare(), [
+            .prova(servizio: servizio("Audible"), fino: "2027-01-05", poi: Costo(Euro(9_99)), frequenza: .mensile),
+            .conferme(quante: 2, servizi: [servizio("iCloud+"), servizio("Canva")], totale: Euro(24_95)),
+        ])
+    }
+
+    func testProssimiRinnovi() {
+        // Amazon Prime è oltre i primi quattro, ma il termine per disdire è vicino.
+        XCTAssertEqual(nomi(libro.prossimiRinnovi(4)), ["Telefono", "Fibra di casa", "Palestra", "Netflix", "Amazon Prime"])
+    }
+
+    /// Il criterio della previsione: la somma di ciò che arriverà davvero.
+    func testPrevisioneADodiciMesi() {
+        let attesa = 12 * (13_99 + 11_99 + 9_99 + 2_99 + 21_96 + 39_00 + 9_99 + 27_90) + 49_90 + 236_00
+        XCTAssertEqual(libro.previsione().tutto, Euro(attesa))
+        XCTAssertEqual(libro.elenco(Filtro(.prossimi(12))).totale.tutto, Euro(attesa))
+        XCTAssertEqual(libro.elenco(Filtro(.prossimi(12))).mesi.first?.mese, MeseCivile(anno: 2026, mese: 12))
+    }
+
+    func testIFiltriSiCombinano() {
+        var filtro = Filtro(.anno(2026))
+        filtro.categorie = [CategoriaIniziale.intrattenimento.id]
+        XCTAssertEqual(libro.elenco(filtro).totale.tutto, Euro(12 * 13_99 + 12 * 11_99 + 7 * 10_99))
+        let famiglia = libro.dati.tag.righe.first { $0.nome == "famiglia" }!.id
+        filtro.tag = [famiglia]
+        XCTAssertEqual(libro.elenco(filtro).totale.tutto, Euro(167_88))
+        filtro.stati = [.daConfermare]
+        XCTAssertEqual(libro.elenco(filtro).mesi, [])
+        XCTAssertTrue(filtro.restringe)
+
+        var conto = Filtro(.anno(2026))
+        conto.metodi = [libro.metodi.first { $0.nome == "Conto corrente" }!.id]
+        XCTAssertEqual(libro.elenco(conto).totale.tutto, Euro(10 * 39_00 + 12 * 27_90 + 236_00))
+    }
+
+    func testLeCategorieSommateDannoIlTotale() {
+        let totali = libro.categorie.map { categoria in
+            var filtro = Filtro(.sempre)
+            filtro.categorie = [categoria.id]
+            return libro.elenco(filtro).totale.tutto
+        }
+        XCTAssertEqual(totali.somma, libro.elenco(Filtro(.sempre)).totale.tutto)
+    }
+
+    func testRicerca() {
+        XCTAssertEqual(libro.cerca("netf").servizi.map(\.nome), ["Netflix"])
+        XCTAssertEqual(libro.cerca("netf").addebiti.count, 34)
+        XCTAssertEqual(libro.cerca("STREAM").servizi.map(\.nome), ["Disney+", "Netflix", "Spotify"])
+        XCTAssertEqual(libro.cerca("STREAM").tag.map(\.nome), ["streaming"])
+        XCTAssertEqual(libro.cerca("intratten").servizi.count, 4)
+        XCTAssertEqual(Set(libro.cerca("236").addebiti.map(\.euro)), [Euro(236_00)])
+        XCTAssertEqual(libro.cerca("27.9").addebiti.first?.euro, Euro(27_90))
+        XCTAssertTrue(libro.cerca("  ").vuoto)
+    }
+
+    func testCalendario() {
+        let gennaio = libro.calendario(MeseCivile(anno: 2027, mese: 1)!)
+        XCTAssertEqual(gennaio["2027-01-05"]?.count, 2, "Fine della prova e primo addebito")
+        XCTAssertEqual(gennaio["2027-01-08"]?.map(\.tipo), [.termine(rinnovo: "2027-01-09")])
+        XCTAssertEqual(gennaio["2027-01-15"]?.map(\.tipo), [.fineAccesso])
+        XCTAssertNil(gennaio["2027-01-02"], "Il termine dei mensili non si segna: è sempre il giorno prima")
+        XCTAssertEqual(libro.calendario(MeseCivile(anno: 2027, mese: 3)!)["2027-03-13"]?.count, 1)
+    }
+
+    func testCartaInScadenza() {
+        var dati = libro.dati
+        let carta = libro.metodi.first { $0.nome == "Carta" }!
+        dati.metodi.cambia(carta.id, il: Date()) { $0.scadenza = MeseCivile(anno: 2027, mese: 1) }
+        let controlli = Libro(dati, oggi: libro.oggi).daControllare()
+        XCTAssertEqual(controlli.last, .carta(metodo: carta.id, scade: MeseCivile(anno: 2027, mese: 1)!, abbonamenti: 7))
+    }
+
+    func testArchivioVuoto() {
+        let vuoto = Libro(Dati(), oggi: "2026-12-27")
+        XCTAssertEqual(vuoto.mese(MeseCivile(vuoto.oggi)).totale.tutto, .zero)
+        XCTAssertEqual(vuoto.anno(2026).mesi.count, 12)
+        XCTAssertNil(vuoto.anno(2026).picco)
+        XCTAssertTrue(vuoto.abbonamenti().vuoto)
+        XCTAssertEqual(vuoto.elenco(Filtro(.sempre)).mesi, [])
+        XCTAssertEqual(vuoto.anni, [2026])
+        XCTAssertEqual(vuoto.daControllare(), [])
+        XCTAssertEqual(vuoto.avvisi(), [])
+    }
+
+    func testDieciAnniDiStoricoRestanoVeloci() {
+        var dati = Dati()
+        for n in 0..<60 { dati.aggiungi(.prova("Servizio \(n)", 9_99, dal: "2016-01-15"), Momento("2026-12-27")) }
+        XCTAssertEqual(dati.addebiti.quante, 60 * 132)
+        let inizio = Date()
+        let libro = Libro(dati, oggi: "2026-12-27")
+        _ = (libro.anno(2026), libro.mese(MeseCivile(libro.oggi)), libro.abbonamenti(), libro.elenco(Filtro(.sempre)), libro.avvisi())
+        XCTAssertLessThan(Date().timeIntervalSince(inizio), 2)
+    }
+}
+
+final class ScadenzeTests: XCTestCase {
+    private func termine(_ oggi: DataCivile, dal: DataCivile, _ frequenza: Frequenza = .mensile,
+                         _ altro: (inout Abbonamento) -> Void = { _ in }) -> TermineDisdetta? {
+        var abbonamento = Abbonamento(servizio: UUID(), frequenza: frequenza, inizio: dal)
+        altro(&abbonamento)
+        return abbonamento.termineDisdetta(oggi: oggi)
+    }
+
+    func testSenzaPreavvisoCETempoFinoAlGiornoPrima() {
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-01-03"), TermineDisdetta(entro: "2027-01-02", rinnovo: "2027-01-03"))
+        XCTAssertEqual(termine("2027-01-02", dal: "2026-01-03")?.entro, "2027-01-02")
+        XCTAssertEqual(termine("2027-01-03", dal: "2026-01-03")?.entro, "2027-02-02")
+    }
+
+    func testSeIlPreavvisoEPassatoValeIlRinnovoDopo() {
+        // Palestra con 30 giorni di preavviso: per gennaio è tardi.
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-01-01") { $0.preavviso = 30 },
+                       TermineDisdetta(entro: "2027-01-02", rinnovo: "2027-02-01"))
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-03-14", .annuale) { $0.preavviso = 30 },
+                       TermineDisdetta(entro: "2027-02-12", rinnovo: "2027-03-14"))
+    }
+
+    func testImpegnoAnnualePagatoOgniMese() {
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-05-10") { $0.impegno = 12 },
+                       TermineDisdetta(entro: "2027-05-09", rinnovo: "2027-05-10"))
+        XCTAssertEqual(termine("2027-05-10", dal: "2026-05-10") { $0.impegno = 12 }?.rinnovo, "2028-05-10")
+        // Un vincolo che non si rinnova, una volta finito, non conta più.
+        XCTAssertEqual(termine("2028-06-20", dal: "2026-05-10") { $0.impegno = 24; $0.impegnoSiRinnova = false },
+                       TermineDisdetta(entro: "2028-07-09", rinnovo: "2028-07-10"))
+    }
+
+    func testInProvaSiDisdicePrimaDellaFine() {
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-12-05") { $0.fineProva = "2027-01-05"; $0.impegno = 12 },
+                       TermineDisdetta(entro: "2027-01-04", rinnovo: "2027-01-05"))
+    }
+
+    func testChiHaDisdettoNonHaTermini() {
+        XCTAssertNil(termine("2026-12-27", dal: "2026-05-10") { $0.attivoFino = "2027-01-10" })
+        XCTAssertNil(termine("2026-12-27", dal: "2026-05-10") { $0.pause = [Pausa(dal: "2026-12-01")] })
+    }
+}
+
+final class AvvisiTests: XCTestCase {
+    private func avvisi(_ oggi: DataCivile, _ moduli: ModuloAbbonamento..., massimo: Int = 60) -> [Avviso] {
+        var dati = Dati()
+        for modulo in moduli { dati.aggiungi(modulo, Momento(oggi)) }
+        return Libro(dati, oggi: oggi).avvisi(massimo: massimo)
+    }
+
+    func testMensile() {
+        let lista = avvisi("2026-12-27", .prova(dal: "2026-06-03"))
+        XCTAssertEqual(lista.count, 12)
+        XCTAssertEqual(lista[0].tipo, .rinnovo)
+        XCTAssertEqual(lista[0].giorno, "2027-01-01")
+        XCTAssertEqual(lista[0].data, "2027-01-03")
+    }
+
+    func testAnnualeAvvisaPerDisdire() {
+        // Termine e rinnovo a un giorno di distanza: basta un avviso.
+        let lista = avvisi("2026-12-27", .prova(dal: "2026-01-09", .annuale))
+        XCTAssertEqual(lista.map(\.tipo), [.termine])
+        XCTAssertEqual(lista[0].giorno, "2027-01-06")
+        XCTAssertEqual(lista[0].rinnovo, "2027-01-09")
+    }
+
+    func testConPreavvisoLungoAvvisaDueVolte() {
+        let lista = avvisi("2026-12-27", .prova(dal: "2026-03-14", .annuale) { $0.preavviso = 30 })
+        XCTAssertEqual(lista.map(\.tipo), [.termine, .rinnovo])
+        XCTAssertEqual(lista.map(\.giorno), ["2027-02-10", "2027-03-12"])
+    }
+
+    func testFineProva() {
+        let lista = avvisi("2026-12-27", .prova(dal: "2026-12-05") { $0.fineProva = "2027-01-05" })
+        XCTAssertEqual(lista[0].tipo, .fineProva)
+        XCTAssertEqual(lista[0].giorno, "2027-01-02", "Due giorni prima dell'ultimo giorno utile")
+        XCTAssertEqual(lista[1].data, "2027-02-05")
+        XCTAssertEqual(lista.filter { $0.rinnovo == "2027-01-05" }.count, 1)
+    }
+
+    func testAlMassimoSessantaIPiuVicini() {
+        let moduli = (1...10).map { n in ModuloAbbonamento.prova("S\(n)", dal: DataCivile(anno: 2026, mese: 6, giorno: n)!) }
+        var dati = Dati()
+        for modulo in moduli { dati.aggiungi(modulo, Momento("2026-12-27")) }
+        let lista = Libro(dati, oggi: "2026-12-27").avvisi()
+        XCTAssertEqual(lista.count, 60)
+        XCTAssertEqual(lista, lista.sorted { $0.giorno < $1.giorno })
+        XCTAssertEqual(Set(lista.map(\.id)).count, 60)
+        XCTAssertLessThan(lista.last!.giorno, "2027-07-15")
+    }
+
+    func testSenzaAvvisiOPassati() {
+        XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-06-03") { $0.avviso = nil }), [])
+        // L'avviso per il 28 dicembre sarebbe stato ieri: si parte da gennaio.
+        XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-06-28")).first?.data, "2027-01-28")
+    }
+}
