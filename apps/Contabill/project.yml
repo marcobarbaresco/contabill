@@ -1,0 +1,72 @@
+# XcodeGen spec. Il progetto Xcode si genera in CI con `xcodegen generate`
+# e non si committa mai.
+name: Contabill
+
+options:
+  developmentLanguage: it
+  deploymentTarget:
+    iOS: "27.0"
+  xcodeVersion: "27.2"
+  createIntermediateGroups: true
+
+packages:
+  ContabillCore:
+    path: ../../packages/ContabillCore
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    IPHONEOS_DEPLOYMENT_TARGET: "27.0"
+    TARGETED_DEVICE_FAMILY: "1"          # solo iPhone
+    MARKETING_VERSION: "0.1.0"           # si alza a mano
+    CURRENT_PROJECT_VERSION: "1"         # in CI: numero di esecuzione di testflight.yml
+    # Firma vuota di proposito: la imposta testflight.yml da riga di comando.
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: ""
+    DEVELOPMENT_TEAM: ""
+    PROVISIONING_PROFILE_SPECIFIER: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+
+targets:
+  Contabill:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    dependencies:
+      - package: ContabillCore
+        product: ContabillCore
+    settings:
+      base:
+        # Identificativo di PROVA, e unico punto in cui è scritto.
+        # Quello definitivo sarà com.marcobarbaresco.contabill.
+        PRODUCT_BUNDLE_IDENTIFIER: com.marcobarbaresco.contabill-test
+        PRODUCT_NAME: Contabill
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: Info.plist   # generato da XcodeGen, escluso da git
+      properties:
+        CFBundleDisplayName: Contabill
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: it
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        # Solo verticale: senza questa chiave App Store Connect dà l'errore 90474.
+        UIRequiresFullScreen: true
+        ITSAppUsesNonExemptEncryption: false
+
+schemes:
+  Contabill:
+    build:
+      targets:
+        Contabill: all
+    run:
+      config: Debug
+    archive:
+      config: Release
