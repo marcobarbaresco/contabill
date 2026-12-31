@@ -1,14 +1,14 @@
 name: build-simulator
 
-# Compiles every app in apps/ for the iOS Simulator, without signing.
-# Purpose: surface Swift compile errors in CI logs before merging.
-# Mac minutes are free while the repo is public: PRs and manual runs only, so
-# that nothing changes if it becomes private.
+# Compila ogni app per il simulatore, senza firma, e ne fotografa le schermate.
+# Serve a vedere gli errori di Swift e l'aspetto dell'app prima del merge.
+#
+# Parte solo sulle pull request che toccano l'app e a mano: i Mac di GitHub sono
+# pochi, e se la repo diventasse privata i minuti si pagherebbero.
 
 on:
   pull_request:
-    # Solo se cambia l'app: i Mac di GitHub sono pochi.
-    paths: ["apps/**", "packages/**", ".github/actions/**"]
+    paths: ["apps/**", "packages/**", ".github/actions/**", ".github/workflows/build-simulator.yml", "scripts/schermate.sh"]
   workflow_dispatch:
 
 permissions:
@@ -22,45 +22,64 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  discover:
-    runs-on: ubuntu-latest
-    outputs:
-      apps: ${{ steps.list.outputs.apps }}
-    steps:
-      - uses: actions/checkout@v4
-      - id: list
-        run: |
-          apps=$(ls -d apps/*/ | xargs -n1 basename | jq -R . | jq -cs .)
-          echo "apps=$apps" >> "$GITHUB_OUTPUT"
-          echo "Apps: $apps"
-
   build:
-    needs: discover
     runs-on: xcode-27   # macOS 27 image with Xcode 27.x
-    timeout-minutes: 40
-    strategy:
-      fail-fast: false
-      matrix:
-        app: ${{ fromJson(needs.discover.outputs.apps) }}
+    timeout-minutes: 60
+    permissions:
+      contents: write   # solo per il ramo «schermate»
+    env:
+      APP: Contabill
     steps:
       - uses: actions/checkout@v4
 
       - uses: ./.github/actions/setup-xcode
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-          app: ${{ matrix.app }}
+          app: ${{ env.APP }}
 
       - name: Build for iOS Simulator
-        working-directory: apps/${{ matrix.app }}
+        working-directory: apps/${{ env.APP }}
         run: |
           set -euo pipefail
           xcodebuild build \
-            -project "${{ matrix.app }}.xcodeproj" \
-            -scheme "${{ matrix.app }}" \
+            -project "$APP.xcodeproj" \
+            -scheme "$APP" \
             -configuration Debug \
             -destination "generic/platform=iOS Simulator" \
             -derivedDataPath build/DerivedData \
+            ARCHS=arm64 \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
-            | xcbeautify --renderer github-actions
+            2>&1 | tee "$RUNNER_TEMP/build.log" | xcbeautify --renderer github-actions
+
+      - name: Tutti gli errori insieme
+        if: always()
+        run: python3 scripts/riassumi_errori.py "$RUNNER_TEMP/build.log"
+
+      # Il simulatore può essere lento o non avviarsi: non deve bloccare il merge.
+      - name: Schermate
+        id: schermate
+        continue-on-error: true
+        timeout-minutes: 25
+        run: |
+          scripts/schermate.sh "apps/$APP/build/DerivedData/Build/Products/Debug-iphonesimulator/$APP.app" "$RUNNER_TEMP/schermate" \
+            2>&1 | tee "$RUNNER_TEMP/schermate.log"
+
+      - name: Pubblica le schermate nel ramo «schermate»
+        if: always() && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/schermate"
+          cp ../schermate.log log.txt
+          echo "Schermate di ${{ github.event.pull_request.head.sha || github.sha }}, con dati inventati." > README.md
+          # Un solo commit, sostituito ogni volta: le vecchie immagini non si accumulano.
+          git init -q -b schermate
+          git add .
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Schermate"
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" schermate
+
+      # Per ultimo: se manca una traduzione, le schermate ci sono lo stesso.
+      - name: Ogni testo ha la traduzione
+        run: python3 scripts/controlla_testi.py "apps/$APP/build/DerivedData" "apps/$APP/Resources/Localizable.xcstrings"

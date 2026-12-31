@@ -19,13 +19,21 @@ GitHub Actions e si installa da TestFlight.
 
 | Percorso | Contenuto |
 | --- | --- |
-| `apps/Contabill/` | Interfaccia SwiftUI, risorse, `project.yml` |
-| `packages/ContabillCore/` | Logica: solo Foundation, con test su Linux |
+| `apps/Contabill/Sources/` | Interfaccia: una cartella per sezione, più `App`, `Stile`, `Rapida` (frase e ricevuta) e `Telefono` (avvisi, blocco, azioni) |
+| `apps/Contabill/Resources/` | Colori, icona e testi |
+| `packages/ContabillCore/` | `ContabillCore`: la logica, solo Foundation. `ContabillArchivio`: l'archivio SQLite, con la libreria di sistema. Test su Linux |
 | `.github/` | Workflow e azione che sceglie Xcode e genera il progetto |
-| `scripts/` | Diagnostica dell'App ID e revoca dei certificati temporanei |
+| `scripts/` | Schermate, traduzioni, errori di compilazione, App ID e certificati |
 
 Le schermate chiamano la logica, mai il contrario. Tutto ciò che decide un
 numero o una data sta in `ContabillCore` e ha un test.
+
+- `Dati` è l'intero archivio in memoria. Ogni operazione è una funzione `mutating`
+  di `Dati` (`CasiDUso/`); totali, elenchi e scadenze li calcola `Libro`.
+- L'app cambia i dati solo con `Modello.esegui`, che salva la differenza in una
+  transazione. Se il salvataggio fallisce, a schermo resta tutto com'era.
+- **Schema SQLite**: una versione già pubblicata non si tocca più. Si aggiunge un
+  passo in fondo a `Schema.swift`. Prima di aggiornare, l'app mette da parte una copia.
 
 ## Regole sui dati
 
@@ -44,19 +52,20 @@ numero o una data sta in `ContabillCore` e ha un test.
 - Il futuro si calcola, il passato si salva, una sola volta.
 - Ogni riga ha identificativo generato sul telefono, data di modifica e
   cancellazione reversibile.
-- L'esportazione e il ripristino completi servono anche a passare dall'app di
-  prova a quella definitiva: farli presto.
+- La copia di sicurezza serve anche a passare dall'app di prova a quella
+  definitiva: un campo nuovo va sempre letto e scritto anche lì.
 
 ## Fase 1: abbonamenti a mano
 
-Ordine: base installata, logica, archivio con esportazione e ripristino,
-abbonamenti, addebiti e totali, scadenze e avvisi, funzioni iPhone (widget,
-Comandi Rapidi, Face ID, aggiunta rapida con Apple Intelligence), rifinitura.
+C'è tutto tranne il widget, che ha bisogno di un secondo App ID e di un App Group:
+va in una pull request a parte, dopo che l'utente li ha creati.
 
 Sezioni: Riepilogo, Abbonamenti, Addebiti, Cerca. Fuori dalla fase 1: banca,
 server, importazione da file, sincronizzazione, spese singole.
 
-Apple Intelligence propone e l'utente conferma. Non calcola mai un totale.
+Apple Intelligence propone e l'utente conferma. Non calcola mai un totale. Prima
+leggono le regole (`Lettore`), lei riempie solo ciò che manca, e quello che non si
+ritrova nel testo viene scartato (`SchedaLetta.verificata`).
 
 ## Stile
 
@@ -65,7 +74,9 @@ Apple Intelligence propone e l'utente conferma. Non calcola mai un totale.
   per i dati.
 - Componenti di sistema ovunque possibile: adottano Liquid Glass da soli. Vetro
   su navigazione e comandi, mai sui contenuti, mai vetro su vetro.
-- Testi in italiano; dalla prima schermata vera, catalogo italiano e inglese.
+- Colori e simboli solo da `Stile/Colori.swift` e `Stile/Simboli.swift`.
+- Testi in italiano nel codice, inglese in `Localizable.xcstrings`. Con un numero
+  servono singolare e plurale in entrambe le lingue. La CI segnala quelli mancanti.
 - Testo dinamico, VoiceOver, trasparenza e movimento ridotti vanno rispettati.
 
 ## CI
@@ -73,7 +84,7 @@ Apple Intelligence propone e l'utente conferma. Non calcola mai un totale.
 | Workflow | Quando | Cosa fa |
 | --- | --- | --- |
 | `test-linux.yml` | Pull request, push su `main`, a mano | `swift test` sui package |
-| `build-simulator.yml` | Pull request che toccano l'app, a mano | Compila senza firma |
+| `build-simulator.yml` | Pull request che toccano l'app, a mano | Compila senza firma, fotografa le schermate, controlla le traduzioni |
 | `testflight.yml` | Push su `main`, a mano, ogni due mesi | Firma e carica su TestFlight |
 | `rilancia-build.yml` | Dopo una build Mac non riuscita | La rilancia, fino a 10 volte, solo se mancava un Mac libero |
 
@@ -92,4 +103,8 @@ Apple Intelligence propone e l'utente conferma. Non calcola mai un totale.
    avvia una build su TestFlight.
 2. Dopo ogni push controllare la CI e correggere finché è verde. Mai dire che
    funziona se non lo è.
-3. L'interfaccia non si vede da qui: dire all'utente cosa controllare sul telefono.
+3. Guardare le schermate nel ramo `schermate`, che `build-simulator` riscrive a ogni
+   esecuzione, in chiaro e scuro. Una schermata nuova si aggiunge a `Esempio.swift` e
+   a `schermate.sh`. Le immagini mostrano solo i dati inventati di `DatiDiEsempio`.
+4. Avvisi, Face ID, fotocamera e Apple Intelligence nel simulatore non si provano:
+   dire all'utente cosa controllare sul telefono.

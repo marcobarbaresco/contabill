@@ -16,9 +16,13 @@ packages:
 settings:
   base:
     SWIFT_VERSION: "6.0"
+    # L'interfaccia sta tutta sul thread principale, salvo dove è scritto il contrario.
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
     IPHONEOS_DEPLOYMENT_TARGET: "27.0"
     TARGETED_DEVICE_FAMILY: "1"          # solo iPhone
-    MARKETING_VERSION: "0.1.0"           # si alza a mano
+    MARKETING_VERSION: "0.2.0"           # si alza a mano
     CURRENT_PROJECT_VERSION: "1"         # in CI: numero di esecuzione di testflight.yml
     # Firma vuota di proposito: la imposta testflight.yml da riga di comando.
     CODE_SIGN_STYLE: Manual
@@ -28,6 +32,8 @@ settings:
     ENABLE_USER_SCRIPT_SANDBOXING: YES
     ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
     ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+    # I colori hanno già i loro nomi in Stile/Colori.swift.
+    ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS: NO
 
 targets:
   Contabill:
@@ -39,6 +45,8 @@ targets:
     dependencies:
       - package: ContabillCore
         product: ContabillCore
+      - package: ContabillCore
+        product: ContabillArchivio
     settings:
       base:
         # Identificativo di PROVA, e unico punto in cui è scritto.
@@ -53,8 +61,13 @@ targets:
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleDevelopmentRegion: it
+        CFBundleLocalizations: [it, en]
         LSRequiresIPhoneOS: true
-        UILaunchScreen: {}
+        UILaunchScreen:
+          UIColorName: Sfondo
+        # I testi in inglese stanno in InfoPlist.xcstrings.
+        NSFaceIDUsageDescription: Serve per sbloccare Contabill, se attivi il blocco.
+        NSCameraUsageDescription: Serve per fotografare una ricevuta e compilare la scheda.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
         # Solo verticale: senza questa chiave App Store Connect dà l'errore 90474.
