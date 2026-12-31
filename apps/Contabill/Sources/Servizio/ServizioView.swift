@@ -206,7 +206,7 @@ private struct BarraAnno: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Text(verbatim: String(anno)).foregroundStyle(.testoSecondario).monospacedDigit()
+            Text(verbatim: String(anno)).foregroundStyle(.testoSecondario).monospacedDigit().fixedSize()
             GeometryReader { spazio in
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .fill(corrente ? Color.dato : .barra)

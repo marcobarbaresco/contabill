@@ -10,7 +10,11 @@ struct CalendarioView: View {
     var body: some View {
         let libro = modello.libro
         let eventi = libro.calendario(mese)
-        let giorni = eventi.keys.sorted().filter { scelto == nil || $0 == scelto }
+        // Nel mese in corso ciò che è passato si vede toccando il giorno.
+        let giorni = eventi.keys.sorted().filter { giorno in
+            if let scelto { return giorno == scelto }
+            return mese != MeseCivile(libro.oggi) || giorno >= libro.oggi
+        }
         List {
             Riquadro {
                 VStack(spacing: 12) {
@@ -27,7 +31,7 @@ struct CalendarioView: View {
                 }
             }
             if giorni.isEmpty {
-                Text(scelto == nil ? "Niente in questo mese" : "Niente in questo giorno")
+                Text(scelto != nil ? "Niente in questo giorno" : eventi.isEmpty ? "Niente in questo mese" : "Nient’altro in questo mese")
                     .foregroundStyle(.testoSecondario).frame(maxWidth: .infinity).listRowBackground(Color.clear)
             }
         }

@@ -138,26 +138,40 @@ struct ModuloView: View {
                         frase = nuova.replacingOccurrences(of: "\n", with: " ")
                         fuoco = nil
                     }
-                HStack(spacing: 12) {
-                    Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
-                    Spacer(minLength: 0)
-                    Menu {
-                        if Scanner.disponibile { Button("Scansiona un foglio", systemImage: Simbolo.scansiona) { scansiona = true } }
-                        Button("Scegli un’immagine", systemImage: Simbolo.foto) { scegliFoto = true }
-                    } label: {
-                        // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
-                        HStack(spacing: 8) {
-                            Image(systemName: Simbolo.ricevuta).accessibilityHidden(true)
-                            Text("Ricevuta")
-                        }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        testoEsito
+                        Spacer(minLength: 0)
+                        menuRicevuta
                     }
-                    .menuStyle(.button)
-                    .buttonStyle(StileTenue(testo: .testo))
-                    .disabled(lettura == .inCorso)
+                    VStack(alignment: .leading, spacing: 8) {
+                        testoEsito
+                        menuRicevuta
+                    }
                 }
             }
             .padding(.vertical, 4)
         }
+    }
+
+    private var testoEsito: some View {
+        Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
+    }
+
+    private var menuRicevuta: some View {
+        Menu {
+            if Scanner.disponibile { Button("Scansiona un foglio", systemImage: Simbolo.scansiona) { scansiona = true } }
+            Button("Scegli un’immagine", systemImage: Simbolo.foto) { scegliFoto = true }
+        } label: {
+            // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
+            HStack(spacing: 8) {
+                Image(systemName: Simbolo.ricevuta).accessibilityHidden(true)
+                Text("Ricevuta")
+            }
+        }
+        .menuStyle(.button)
+        .buttonStyle(StileTenue(testo: .testo))
+        .disabled(lettura == .inCorso)
     }
 
     private var esito: LocalizedStringKey {

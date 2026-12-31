@@ -8,18 +8,20 @@ struct StrisciaMese: View {
     let libro: Libro
     @ScaledMetric(relativeTo: .caption) private var carattere: CGFloat = 12
 
-    private static let sopra: CGFloat = 20, barre: CGFloat = 84, larghezzaBarra: CGFloat = 10
+    private static let barre: CGFloat = 84, larghezzaBarra: CGFloat = 10
+    /// Lo spazio per la scritta «oggi».
+    private var sopra: CGFloat { min(carattere, 20) * 1.3 + 4 }
 
     var body: some View {
         Canvas { contesto, misura in disegna(contesto, misura) }
-            .frame(height: Self.sopra + Self.barre + 8 + min(carattere, 20) * 1.3)
+            .frame(height: sopra + Self.barre + 8 + min(carattere, 20) * 1.3)
             .accessibilityElement()
             .accessibilityLabel(Text("Addebiti giorno per giorno"))
             .accessibilityValue(Text(descrizione))
     }
 
     private func disegna(_ contesto: GraphicsContext, _ misura: CGSize) {
-        let base = Self.sopra + Self.barre
+        let base = sopra + Self.barre
         let passo = (misura.width - Self.larghezzaBarra) / CGFloat(riepilogo.mese.quantiGiorni - 1)
         func centro(_ giorno: Int) -> CGFloat { Self.larghezzaBarra / 2 + CGFloat(giorno - 1) * passo }
         func testo(_ scritta: String, _ peso: Font.Weight, _ colore: Color) -> GraphicsContext.ResolvedText {
@@ -55,12 +57,12 @@ struct StrisciaMese: View {
         if MeseCivile(libro.oggi) == riepilogo.mese {
             let x = centro(libro.oggi.giorno)
             var linea = Path()
-            linea.move(to: CGPoint(x: x, y: Self.sopra - 2))
+            linea.move(to: CGPoint(x: x, y: sopra - 2))
             linea.addLine(to: CGPoint(x: x, y: base + 4))
             contesto.stroke(linea, with: .color(.white), lineWidth: 1.4)
             let oggi = testo(String(localized: "oggi"), .semibold, .white)
             let meta = oggi.measure(in: misura).width / 2
-            contesto.draw(oggi, at: CGPoint(x: min(max(x, meta), misura.width - meta), y: Self.sopra - 5), anchor: .bottom)
+            contesto.draw(oggi, at: CGPoint(x: min(max(x, meta), misura.width - meta), y: sopra - 4), anchor: .bottom)
         }
     }
 

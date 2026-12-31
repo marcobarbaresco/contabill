@@ -1,7 +1,7 @@
 #!/bin/bash
 # Avvia l'app nel simulatore con i dati di esempio e fotografa le schermate: tutte in
-# chiaro e in scuro, qualcuna in inglese e con i caratteri molto grandi. Senza un Mac
-# è l'unico modo di vederle prima del telefono.
+# chiaro, le principali anche in scuro, in inglese e con i caratteri molto grandi.
+# Senza un Mac è l'unico modo di vederle prima del telefono.
 #
 # Uso: schermate.sh <Contabill.app> <cartella di uscita>
 # Solo la build Debug conosce gli argomenti -esempio e -schermata.
@@ -12,7 +12,7 @@ bundle=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist
 schermate=(riepilogo riepilogo-fondo abbonamenti abbonamenti-fondo addebiti servizio servizio-fondo prezzi nuovo nuovo-frase
            nuovo-fondo modifica-fondo disdetta pausa addebito da-confermare calendario cerca impostazioni categorie tag metodi
            avvisi copie vuota)
-principali=(riepilogo abbonamenti addebiti servizio nuovo-frase)
+principali=(riepilogo addebiti servizio nuovo-frase)
 registro=$(mktemp)
 mkdir -p "$uscita"
 
@@ -36,17 +36,32 @@ fotografa() {
   for _ in $(seq 45); do grep -q "SCHERMATA PRONTA" "$registro" && break; sleep 1; done
   grep -q "SCHERMATA PRONTA" "$registro" || echo "::warning::La schermata $1 non si è aperta in tempo"
   grep "SIMBOLO MANCANTE" "$registro" | sort -u || true
-  xcrun simctl io "$telefono" screenshot --type=png "$uscita/$2.png" 2> /dev/null
-  sips -s format jpeg -s formatOptions 80 --resampleWidth 804 "$uscita/$2.png" --out "$uscita/$2.jpg" > /dev/null
-  rm "$uscita/$2.png"
+  scatta "$2"
 }
 
-for tema in light dark; do
-  xcrun simctl ui "$telefono" appearance "$tema"
-  for schermata in "${schermate[@]}"; do fotografa "$schermata" "$schermata-$tema" it it_IT; done
-done
+# scatta <nome del file>
+scatta() {
+  xcrun simctl io "$telefono" screenshot --type=png "$uscita/$1.png" 2> /dev/null
+  sips -s format jpeg -s formatOptions 80 --resampleWidth 804 "$uscita/$1.png" --out "$uscita/$1.jpg" > /dev/null
+  rm "$uscita/$1.png"
+}
+
 xcrun simctl ui "$telefono" appearance light
+for schermata in "${schermate[@]}"; do fotografa "$schermata" "$schermata" it it_IT; done
 for schermata in "${principali[@]}"; do fotografa "$schermata" "$schermata-inglese" en en_US; done
+xcrun simctl ui "$telefono" appearance dark
+for schermata in "${principali[@]}" abbonamenti calendario; do fotografa "$schermata" "$schermata-scuro" it it_IT; done
+xcrun simctl ui "$telefono" appearance light
 xcrun simctl ui "$telefono" content_size accessibility-large
 for schermata in "${principali[@]}"; do fotografa "$schermata" "$schermata-grande" it it_IT; done
+xcrun simctl ui "$telefono" content_size large
+
+# L'app vera, senza dati di esempio, aperta due volte: la prima crea l'archivio, la
+# seconda lo rilegge. Deve mostrare l'invito a cominciare, non un errore.
+for _ in 1 2; do
+  xcrun simctl terminate "$telefono" "$bundle" 2> /dev/null || true
+  xcrun simctl launch "$telefono" "$bundle" -AppleLanguages "(it)" -AppleLocale it_IT > /dev/null
+  sleep 12
+done
+scatta avvio-vero
 ls "$uscita" | wc -l

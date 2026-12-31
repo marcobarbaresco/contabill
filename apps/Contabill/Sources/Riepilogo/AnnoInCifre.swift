@@ -14,22 +14,21 @@ struct AnnoInCifre: View {
 
         Riquadro(Text("Il tuo \(String(anno))")) {
             VStack(alignment: .leading, spacing: 12) {
-                HStack(alignment: .top) {
-                    VStack(alignment: .leading, spacing: 2) {
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline) {
                         Text(riepilogo.totale.tutto.testo).font(.title.bold()).cifra(.dato)
-                        Text(nota(riepilogo)).font(.subheadline).foregroundStyle(.testoSecondario)
-                    }
-                    .accessibilityElement(children: .combine)
-                    Spacer(minLength: 0)
-                    if libro.anni.count > 1 {
-                        Menu {
-                            Picker("Anno", selection: Binding { anno } set: { scelto = $0 }) {
-                                ForEach(libro.anni, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                        Spacer(minLength: 8)
+                        if libro.anni.count > 1 {
+                            Menu {
+                                Picker("Anno", selection: Binding { anno } set: { scelto = $0 }) {
+                                    ForEach(libro.anni, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                                }
+                            } label: {
+                                Text("Altri anni").font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
                             }
-                        } label: {
-                            Text("Altri anni").font(.subheadline.weight(.semibold))
                         }
                     }
+                    Text(nota(riepilogo)).font(.subheadline).foregroundStyle(.testoSecondario)
                 }
                 GraficoAnno(riepilogo: riepilogo, oggi: libro.oggi) { mese in
                     navigazione.mostraAddebiti(Filtro(.date(mese.primo, mese.ultimo)))

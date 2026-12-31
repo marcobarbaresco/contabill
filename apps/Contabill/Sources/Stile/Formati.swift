@@ -5,11 +5,22 @@ import Foundation
 
 extension Euro {
     /// Per esempio 13,99 €.
-    var testo: String { decimale.formatted(.currency(code: "EUR")) }
+    var testo: String { decimale.formatted(.currency(code: "EUR")).conMigliaia }
 }
 
 extension ImportoEstero {
-    var testo: String { decimale.formatted(.currency(code: valuta)) }
+    var testo: String { decimale.formatted(.currency(code: valuta)).conMigliaia }
+}
+
+extension String {
+    /// In italiano il sistema separa le migliaia solo da diecimila in su: qui
+    /// 1752,79 € diventa 1.752,79 €.
+    fileprivate var conMigliaia: String {
+        guard Locale.current.language.languageCode == .italian, let cifre = firstRange(of: /\d{4}/) else { return self }
+        var esito = self
+        esito.insert(contentsOf: Locale.current.groupingSeparator ?? ".", at: index(after: cifre.lowerBound))
+        return esito
+    }
 }
 
 extension Int {

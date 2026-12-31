@@ -2759,6 +2759,17 @@
         }
       }
     },
+    "Nient’altro in questo mese" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing else this month"
+          }
+        }
+      }
+    },
     "Nome" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3293,7 +3304,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "then %@"
+            "value" : "after trial"
           }
         }
       }

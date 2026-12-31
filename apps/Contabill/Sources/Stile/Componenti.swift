@@ -186,18 +186,18 @@ struct RigaServizio<Coda: View>: View {
     var body: some View {
         // Con i caratteri molto grandi l'importo va sotto il nome.
         let sopraSotto = grandezza.isAccessibilitySize
-        let disposizione = sopraSotto ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
-        disposizione {
-            HStack(spacing: 12) {
-                Tessera(nome, tinta)
+        let disposizione = sopraSotto ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4)) : AnyLayout(HStackLayout(spacing: 0))
+        HStack(alignment: sopraSotto ? .top : .center, spacing: 12) {
+            Tessera(nome, tinta)
+            disposizione {
                 VStack(alignment: .leading, spacing: 1) {
                     Text(nome).fontWeight(.semibold).foregroundStyle(spento ? .testoSecondario : .testo)
                     Text(dettaglio).font(.subheadline).foregroundStyle(urgente ? .scadenza : .testoSecondario)
                 }
                 .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+                if !sopraSotto { Spacer(minLength: 8) }
+                coda
             }
-            if !sopraSotto { Spacer(minLength: 4) }
-            coda
         }
         .contentShape(.rect)
     }
@@ -208,9 +208,10 @@ struct ImportoConNota: View {
     let importo: String
     var nota: String?
     var spento = false
+    @Environment(\.dynamicTypeSize) private var grandezza
 
     var body: some View {
-        VStack(alignment: .trailing, spacing: 1) {
+        VStack(alignment: grandezza.isAccessibilitySize ? .leading : .trailing, spacing: 1) {
             Text(importo).fontWeight(.semibold).monospacedDigit().foregroundStyle(spento ? .testoSecondario : .testo)
             if let nota { Text(nota).font(.subheadline).foregroundStyle(.testoSecondario) }
         }

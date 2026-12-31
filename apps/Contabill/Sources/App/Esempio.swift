@@ -55,8 +55,11 @@ enum Esempio {
 
         try? await Task.sleep(for: .seconds(2))
         if schermata.hasSuffix("-fondo") {
-            for elenco in elenchi { elenco.setContentOffset(CGPoint(x: 0, y: max(0, elenco.contentSize.height + elenco.adjustedContentInset.bottom - elenco.bounds.height)), animated: false) }
-            try? await Task.sleep(for: .seconds(1))
+            // Le righe si misurano quando compaiono: la prima volta il fondo è solo stimato.
+            for _ in 0..<5 {
+                for elenco in elenchi { elenco.setContentOffset(CGPoint(x: 0, y: max(0, elenco.contentSize.height + elenco.adjustedContentInset.bottom - elenco.bounds.height)), animated: false) }
+                try? await Task.sleep(for: .milliseconds(300))
+            }
         }
         scrivi("SCHERMATA PRONTA")
     }
