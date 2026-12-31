@@ -258,7 +258,7 @@ struct PulsanteAggiungi: View {
 }
 
 /// Dispone le pillole una dopo l'altra e va a capo quando serve.
-struct AFlusso: Layout {
+nonisolated struct AFlusso: Layout {
     var spazio: CGFloat = 8
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
@@ -302,7 +302,7 @@ extension Binding where Value == DataCivile {
 
 extension Binding {
     /// Vero finché c'è un valore. Chiudendo, il valore torna vuoto.
-    func presente<Dentro>() -> Binding<Bool> where Value == Dentro? {
+    func presente<Dentro: Sendable>() -> Binding<Bool> where Value == Dentro? {
         Binding<Bool> { wrappedValue != nil } set: { if !$0 { wrappedValue = nil } }
     }
 }

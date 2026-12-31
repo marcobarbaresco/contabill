@@ -240,7 +240,7 @@ struct ModuloView: View {
     }
 
     /// Un collegamento che ricorda se il campo è stato cambiato a mano.
-    private func campo<Valore: Equatable>(_ percorso: WritableKeyPath<Bozza, Valore>, _ campo: Campo) -> Binding<Valore> {
+    private func campo<Valore: Equatable & Sendable>(_ percorso: WritableKeyPath<Bozza, Valore> & Sendable, _ campo: Campo) -> Binding<Valore> {
         Binding { bozza[keyPath: percorso] } set: { nuovo in
             guard bozza[keyPath: percorso] != nuovo else { return }
             bozza[keyPath: percorso] = nuovo
