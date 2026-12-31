@@ -166,7 +166,7 @@ private struct DaControllare: View {
                 Text(nota).font(.subheadline).foregroundStyle(urgente ? .scadenza : .testoSecondario)
             }
             Spacer(minLength: 4)
-            Image(systemName: Simbolo.destra).font(.footnote.weight(.bold)).foregroundStyle(.freccia).accessibilityHidden(true)
+            Freccia()
         }
         .contentShape(.rect)
     }

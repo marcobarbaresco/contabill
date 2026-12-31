@@ -39,6 +39,39 @@ public struct SchedaLetta: Hashable, Sendable {
         esito.metodo = esito.metodo ?? altra.metodo
         return esito
     }
+
+    /// Toglie ciò che non si ritrova nel testo di partenza: un modello
+    /// linguistico, se un dato manca, a volte lo inventa.
+    public func verificata(su testo: String, oggi: DataCivile) -> SchedaLetta {
+        var esito = self
+        let testo = testo.normalizzata
+        let parole = Set(testo.split { !$0.isLetter && !$0.isNumber }.map(String.init))
+
+        let parti = (nome ?? "").normalizzata.split { !$0.isLetter && !$0.isNumber }.map(String.init)
+        if !parti.contains(where: { $0.count > 2 && parole.contains($0) }) {
+            esito.nome = nil
+            esito.noto = nil
+        }
+        if let importo, importo > 0 {
+            let interi = String(importo / 100), decimali = DataCivile.cifre(importo % 100, 2)
+            // I punti delle migliaia non contano: 1.234,50 vale 1234,50.
+            let cifre = testo.replacing(/(\d)\.(\d{3})(?!\d)/) { "\($0.1)\($0.2)" }.replacingOccurrences(of: ",", with: ".")
+            let scritto = importo % 100 == 0 ? interi : "\(interi).\(decimali)"
+            if !cifre.contains(scritto) { esito.importo = nil }
+        } else {
+            esito.importo = nil
+        }
+        if esito.importo == nil || valuta?.wholeMatch(of: /[A-Z]{3}/) == nil { esito.valuta = nil }
+
+        let vicine = oggi.aggiungendo(mesi: -40 * 12)...oggi.aggiungendo(mesi: 24)
+        let relative: Set = ["oggi", "ieri", "domani", "today", "yesterday", "tomorrow"]
+        if let inizio, !vicine.contains(inizio) || (relative.isDisjoint(with: parole) && !parole.contains(where: { Int($0) == inizio.giorno })) {
+            esito.inizio = nil
+        }
+        let diProva = testo.contains(/prova|gratis|gratuit|trial|free/)
+        if let fineProva, !diProva || !vicine.contains(fineProva) || fineProva < (esito.inizio ?? vicine.lowerBound) { esito.fineProva = nil }
+        return esito
+    }
 }
 
 /// Legge frasi come «Netflix 13,99 al mese dal 3 marzo» con sole regole, in

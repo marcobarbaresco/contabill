@@ -107,6 +107,22 @@ struct RigaValore: View {
     }
 }
 
+/// La freccia delle righe che aprono qualcosa, quando la riga è un pulsante.
+struct Freccia: View {
+    var body: some View {
+        Image(systemName: Simbolo.destra).font(.footnote.weight(.bold)).foregroundStyle(.freccia).accessibilityHidden(true)
+    }
+}
+
+/// Il colore di una categoria.
+struct Pallino: View {
+    let tinta: Tinta
+
+    var body: some View {
+        Circle().fill(tinta.testo).frame(width: 12, height: 12).accessibilityHidden(true)
+    }
+}
+
 // MARK: - Servizi
 
 /// Le iniziali del servizio, con la tinta della categoria. Niente loghi: così non

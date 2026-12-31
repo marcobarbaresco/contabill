@@ -161,6 +161,41 @@ final class LettoreTests: XCTestCase {
         XCTAssertEqual(esito.nome, "Corso")
     }
 
+    func testCiòCheIlModelloInventaSiScarta() {
+        let oggi: DataCivile = "2026-12-27"
+        var proposta = SchedaLetta()
+        proposta.nome = "Corso di chitarra"
+        proposta.importo = 45_00
+        proposta.valuta = "EUR"
+        proposta.frequenza = .mensile
+        proposta.inizio = "2026-12-03"
+
+        let testo = "da dicembre, il giorno 3, pago 45 euro al mese per la chitarra"
+        XCTAssertEqual(proposta.verificata(su: testo, oggi: oggi), proposta, "C’è tutto: non si toglie nulla")
+
+        let senzaNome = proposta.verificata(su: "il giorno 3 pago 45 euro per il corsivo", oggi: oggi)
+        XCTAssertNil(senzaNome.nome)
+        XCTAssertEqual(senzaNome.importo, 45_00)
+
+        let senzaPrezzo = proposta.verificata(su: "chitarra dal 3", oggi: oggi)
+        XCTAssertNil(senzaPrezzo.importo)
+        XCTAssertNil(senzaPrezzo.valuta, "Una valuta senza prezzo non serve")
+
+        XCTAssertNil(proposta.verificata(su: "chitarra 45 euro", oggi: oggi).inizio)
+        proposta.inizio = "2026-12-27"
+        XCTAssertEqual(proposta.verificata(su: "chitarra 45 euro da oggi", oggi: oggi).inizio, oggi)
+        proposta.inizio = "1926-12-27"
+        XCTAssertNil(proposta.verificata(su: "chitarra 45 euro dal 27", oggi: oggi).inizio, "Una data impossibile")
+
+        proposta.inizio = nil
+        proposta.fineProva = "2027-01-15"
+        XCTAssertNil(proposta.verificata(su: "chitarra 45 euro fino al 15 gennaio", oggi: oggi).fineProva, "Nessuna prova nel testo")
+        XCTAssertEqual(proposta.verificata(su: "chitarra 45 euro, gratis fino al 15 gennaio", oggi: oggi).fineProva, "2027-01-15")
+
+        proposta.importo = 1_234_50
+        XCTAssertEqual(proposta.verificata(su: "chitarra 1.234,50", oggi: oggi).importo, 1_234_50)
+    }
+
     func testCatalogo() {
         XCTAssertEqual(ServiziNoti.chiamato("disney PLUS")?.nome, "Disney+")
         XCTAssertEqual(ServiziNoti.suggeriti(per: "net").first?.nome, "Netflix")

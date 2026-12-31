@@ -5,9 +5,12 @@ import SwiftUI
 struct Radice: View {
     @Environment(Modello.self) private var modello
     @Environment(Navigazione.self) private var navigazione
+    @Environment(Blocco.self) private var blocco
 
     var body: some View {
-        if let motivo = modello.archivioBloccato {
+        if blocco.appenaAperta {
+            Copertura()
+        } else if let motivo = modello.archivioBloccato {
             ArchivioBloccato(motivo: motivo)
         } else {
             sezioni
