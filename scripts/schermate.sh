@@ -15,6 +15,7 @@ schermate=(riepilogo riepilogo-fondo abbonamenti abbonamenti-fondo addebiti serv
 principali=(riepilogo addebiti servizio nuovo-frase)
 registro=$(mktemp)
 mkdir -p "$uscita"
+ls "$app"
 
 telefono=$(xcrun simctl list devices available --json | python3 -c '
 import json, sys
