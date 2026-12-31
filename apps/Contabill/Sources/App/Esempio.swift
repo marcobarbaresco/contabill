@@ -1,7 +1,9 @@
 #if DEBUG
 import ContabillCore
 import Foundation
+import SwiftUI
 import UIKit
+import WidgetKit
 
 /// L'app con dati inventati, aperta su una schermata precisa: serve allo script
 /// che fotografa le schermate nel simulatore. Nella versione installata non c'è.
@@ -50,6 +52,7 @@ enum Esempio {
         case "metodi": navigazione.apri(.metodi)
         case "avvisi": navigazione.apri(.avvisi)
         case "copie": navigazione.apri(.copie)
+        case "widget": navigazione.widget = true
         default: break
         }
 
@@ -72,5 +75,34 @@ enum Esempio {
 
     /// `print` aspetterebbe di riempire il suo spazio prima di scrivere.
     private static func scrivi(_ testo: String) { FileHandle.standardOutput.write(Data("\(testo)\n".utf8)) }
+}
+
+/// I widget disegnati dentro l'app, alle misure che hanno sul telefono.
+struct ProvaWidget: View {
+    private let giornata = Giornata(date: Date(), oggi: Esempio.quando.oggi, vetrina: Vetrina(Libro(Esempio.dati, oggi: Esempio.quando.oggi)))
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                HStack(spacing: 20) {
+                    cornice(170, 170, .scheda) { VistaSpesa(giornata: giornata, famiglia: .systemSmall) }
+                    cornice(170, 170, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemSmall) }
+                }
+                cornice(360, 170, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemMedium) }
+                cornice(360, 376, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemLarge) }
+                HStack(spacing: 20) {
+                    cornice(172, 76, .scheda) { VistaSpesa(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
+                    cornice(172, 76, .scheda) { VistaRinnovi(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
+                }
+            }
+            .padding(.vertical, 40)
+        }
+        .frame(maxWidth: .infinity)
+        .background(.sfondo)
+    }
+
+    private func cornice(_ larga: CGFloat, _ alta: CGFloat, _ sfondo: Color, @ViewBuilder _ vista: () -> some View) -> some View {
+        vista().padding(alta < 100 ? 8 : 16).frame(width: larga, height: alta).background(sfondo, in: .rect(cornerRadius: 24, style: .continuous))
+    }
 }
 #endif

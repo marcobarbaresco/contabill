@@ -1,6 +1,17 @@
 {
   "sourceLanguage" : "it",
   "strings" : {
+    "%@ %@, %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ %2$@, %3$@"
+          }
+        }
+      }
+    },
     "%@ da confermare" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -8,6 +19,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ to confirm"
+          }
+        }
+      }
+    },
+    "%@ da pagare" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ to pay"
           }
         }
       }
@@ -107,6 +129,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@, expires in %2$@, %3$@"
+          }
+        }
+      }
+    },
+    "%@: %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@: %2$@"
           }
         }
       }
@@ -1013,6 +1046,17 @@
         }
       }
     },
+    "Apri Contabill" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Contabill"
+          }
+        }
+      }
+    },
     "Apri la pagina per disdire" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1299,13 +1343,13 @@
         }
       }
     },
-    "Con il blocco servono Face ID o il codice per aprire l’app, e i servizi non compaiono nella ricerca del telefono." : {
+    "Con il blocco servono Face ID o il codice per aprire l’app. I widget restano vuoti e i servizi non compaiono nella ricerca del telefono." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "When locked, the app opens with Face ID or your passcode, and services don’t show up in the phone’s search."
+            "value" : "When locked, the app opens with Face ID or your passcode. Widgets stay empty and services don’t show up in the phone’s search."
           }
         }
       }
@@ -1479,6 +1523,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Fix past charges too"
+          }
+        }
+      }
+    },
+    "Cosa si rinnova nei prossimi giorni, con i termini per disdire." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What renews in the coming days, with the deadlines to cancel."
           }
         }
       }
@@ -2704,6 +2759,17 @@
         }
       }
     },
+    "Nessun rinnovo in arrivo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No renewals coming up"
+          }
+        }
+      }
+    },
     "Nessuna" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3536,6 +3602,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "You choose how many days ahead in each subscription."
+          }
+        }
+      }
+    },
+    "Quanto spendi in abbonamenti e quanto deve ancora arrivare." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How much you spend on subscriptions and how much is still to come."
           }
         }
       }

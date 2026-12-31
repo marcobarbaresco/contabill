@@ -31,6 +31,10 @@ final class Navigazione {
     var sezione = Sezione.riepilogo
     var percorsi: [Sezione: [Destinazione]] = [:]
     var pannello: Pannello?
+    #if DEBUG
+    /// Mostra i widget al posto dell'app, per fotografarli.
+    var widget = false
+    #endif
     /// Il filtro della sezione Addebiti.
     var filtro = Filtro()
 

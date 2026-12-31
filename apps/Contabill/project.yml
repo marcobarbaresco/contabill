@@ -22,8 +22,11 @@ settings:
     SWIFT_EMIT_LOC_STRINGS: YES
     IPHONEOS_DEPLOYMENT_TARGET: "27.0"
     TARGETED_DEVICE_FAMILY: "1"          # solo iPhone
-    MARKETING_VERSION: "0.2.0"           # si alza a mano
+    MARKETING_VERSION: "0.3.0"           # si alza a mano
     CURRENT_PROJECT_VERSION: "1"         # in CI: numero di esecuzione di testflight.yml
+    # Identificativo di PROVA, e unico punto in cui è scritto: widget e App Group lo
+    # ricavano da qui. Quello definitivo sarà com.marcobarbaresco.contabill.
+    CONTABILL_ID: com.marcobarbaresco.contabill-test
     # Firma vuota di proposito: la imposta testflight.yml da riga di comando.
     CODE_SIGN_STYLE: Manual
     CODE_SIGN_IDENTITY: ""
@@ -41,17 +44,19 @@ targets:
     platform: iOS
     sources:
       - path: Sources
+      - path: Condivisi
       - path: Resources
     dependencies:
       - package: ContabillCore
         product: ContabillCore
       - package: ContabillCore
         product: ContabillArchivio
+      - target: ContabillWidget
+        embed: true
     settings:
       base:
-        # Identificativo di PROVA, e unico punto in cui è scritto.
-        # Quello definitivo sarà com.marcobarbaresco.contabill.
-        PRODUCT_BUNDLE_IDENTIFIER: com.marcobarbaresco.contabill-test
+        PRODUCT_BUNDLE_IDENTIFIER: $(CONTABILL_ID)
+        CODE_SIGN_ENTITLEMENTS: Contabill.entitlements
         PRODUCT_NAME: Contabill
         GENERATE_INFOPLIST_FILE: NO
     info:
@@ -73,6 +78,43 @@ targets:
         # Solo verticale: senza questa chiave App Store Connect dà l'errore 90474.
         UIRequiresFullScreen: true
         ITSAppUsesNonExemptEncryption: false
+        GruppoCondiviso: group.$(CONTABILL_ID)
+
+  ContabillWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: Condivisi
+      - path: Sources/Stile/Colori.swift
+      - path: Sources/Stile/Formati.swift
+      - path: Sources/Stile/Tessera.swift
+      - path: Resources/Assets.xcassets
+      - path: Resources/Localizable.xcstrings
+    dependencies:
+      - package: ContabillCore
+        product: ContabillCore
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(CONTABILL_ID).widgets
+        PRODUCT_NAME: ContabillWidget
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_ENTITLEMENTS: Contabill.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: ""
+        SKIP_INSTALL: YES
+    info:
+      path: Widget-Info.plist   # generato da XcodeGen, escluso da git
+      properties:
+        CFBundleDisplayName: Contabill
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: it
+        CFBundleLocalizations: [it, en]
+        GruppoCondiviso: group.$(CONTABILL_ID)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
 
 schemes:
   Contabill:

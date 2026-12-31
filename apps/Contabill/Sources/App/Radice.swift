@@ -39,6 +39,10 @@ struct Radice: View {
         .sheet(item: $navigazione.pannello) { pannello in
             PannelloView(pannello: pannello)
         }
+        // Il tocco su una riga del widget: contabill://servizio/<id>
+        .onOpenURL { pagina in
+            if pagina.host() == "servizio", let servizio = UUID(uuidString: pagina.lastPathComponent) { navigazione.mostra(servizio: servizio) }
+        }
         .alert("Qualcosa è andato storto", isPresented: $modello.errore.presente()) {
             Button("OK") {}
         } message: {
@@ -47,6 +51,7 @@ struct Radice: View {
         .environment(\.suAccentoFisso, Color(uiColor: UIColor(named: "SuAccento")?.resolvedColor(with: UITraitCollection(userInterfaceStyle: tema == .dark ? .dark : .light)) ?? .white))
         #if DEBUG
         .task { await Esempio.apri(in: navigazione, modello) }
+        .fullScreenCover(isPresented: $navigazione.widget) { ProvaWidget() }
         #endif
     }
 }

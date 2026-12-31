@@ -22,7 +22,7 @@ struct ImpostazioniView: View {
                 if let problema = blocco.problema {
                     Text(problema).foregroundStyle(.scadenza)
                 } else {
-                    Text("Con il blocco servono Face ID o il codice per aprire l’app, e i servizi non compaiono nella ricerca del telefono.")
+                    Text("Con il blocco servono Face ID o il codice per aprire l’app. I widget restano vuoti e i servizi non compaiono nella ricerca del telefono.")
                 }
             }
             Riquadro(Text("I tuoi dati")) {

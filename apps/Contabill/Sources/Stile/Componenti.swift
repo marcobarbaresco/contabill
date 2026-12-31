@@ -138,41 +138,6 @@ struct Pallino: View {
 
 // MARK: - Servizi
 
-/// Le iniziali del servizio, con la tinta della categoria. Niente loghi: così non
-/// c'è un problema di marchi se un giorno l'app viene pubblicata.
-struct Tessera: View {
-    let nome: String
-    let tinta: Tinta
-    var lato: CGFloat = 38
-    @ScaledMetric(relativeTo: .body) private var scala: CGFloat = 1
-
-    init(_ nome: String, _ tinta: Tinta?, lato: CGFloat = 38) {
-        self.nome = nome
-        self.tinta = tinta ?? .ardesia
-        self.lato = lato
-    }
-
-    init(_ servizio: UUID, in libro: Libro, lato: CGFloat = 38) {
-        self.init(libro.dati.servizi[servizio]?.nome ?? "", libro.categoria(di: servizio)?.tinta, lato: lato)
-    }
-
-    private var iniziali: String {
-        let prime = nome.filter { $0.isLetter || $0.isNumber }.prefix(2)
-        // «iCloud» resta iC, «ho.» diventa Ho.
-        return prime.dropFirst().first?.isUppercase == true ? String(prime) : String(prime).conIniziale
-    }
-
-    var body: some View {
-        let misura = lato * min(scala, 1.4)
-        Text(iniziali)
-            .font(.system(size: misura * 0.4, weight: .bold))
-            .foregroundStyle(tinta.testo)
-            .frame(width: misura, height: misura)
-            .background(tinta.fondo, in: .rect(cornerRadius: misura * 0.29, style: .continuous))
-            .accessibilityHidden(true)
-    }
-}
-
 /// La riga comune a tutti gli elenchi: tessera, nome, dettaglio e importo.
 struct RigaServizio<Coda: View>: View {
     let nome: String

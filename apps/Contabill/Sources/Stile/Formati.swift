@@ -37,6 +37,8 @@ extension DataCivile {
 
     /// 3 gennaio
     var giornoMese: String { scritta(.dateTime.day().month(.wide)) }
+    /// 3 gen
+    var giornoCorto: String { scritta(.dateTime.day().month(.abbreviated)) }
     /// 3 gennaio 2027
     var completa: String { scritta(.dateTime.day().month(.wide).year()) }
     /// marzo 2024

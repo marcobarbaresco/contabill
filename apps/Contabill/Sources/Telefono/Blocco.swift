@@ -75,7 +75,7 @@ final class Blocco {
         bloccato = false
         appenaAperta = false
         UserDefaults.standard.set(nuovo, forKey: "blocco")
-        await Spotlight.aggiorna(Modello.condiviso.libro)
+        Modello.condiviso.aggiornaTelefono()
     }
 
     /// Face ID e, se non riesce, il codice del telefono.
