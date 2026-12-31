@@ -222,6 +222,18 @@ final class AddebitiTests: XCTestCase {
         XCTAssertEqual(dati.servizi.quante, 1)
     }
 
+    func testAbbonarsiDiNuovoNonCancellaLeNote() {
+        var dati = Dati()
+        let (servizio, _) = dati.aggiungi(.prova("NOW", dal: "2026-01-10") {
+            $0.note = "Codice cliente nella mail"
+            $0.paginaDisdetta = "https://example.com/disdici"
+        }, Momento("2026-03-20"))
+        dati.aggiungi(.prova("now", dal: "2026-09-10"), Momento("2026-10-20"))
+        XCTAssertEqual(dati.servizi[servizio]?.nome, "NOW")
+        XCTAssertEqual(dati.servizi[servizio]?.note, "Codice cliente nella mail")
+        XCTAssertEqual(dati.servizi[servizio]?.paginaDisdetta, "https://example.com/disdici")
+    }
+
     func testEliminareUnServizioToglieTutto() {
         var dati = Dati()
         let (servizio, _) = dati.aggiungi(.prova(dal: "2026-01-10"), Momento("2026-03-20"))

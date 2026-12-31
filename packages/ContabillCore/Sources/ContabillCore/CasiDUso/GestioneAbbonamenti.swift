@@ -64,11 +64,20 @@ extension Dati {
     /// e il totale speso continua a sommarsi.
     @discardableResult
     public mutating func aggiungi(_ modulo: ModuloAbbonamento, _ quando: Momento) -> (servizio: UUID, abbonamento: UUID) {
-        let servizio = servizio(chiamato: modulo.nome)?.id ?? UUID()
-        if servizi[servizio] == nil {
+        let servizio: UUID
+        if let esistente = self.servizio(chiamato: modulo.nome) {
+            // Ciò che la scheda lascia vuoto resta com'era: le note non si perdono.
+            servizio = esistente.id
+            var completo = modulo
+            completo.nome = esistente.nome
+            if modulo.note.ripulito.isEmpty { completo.note = esistente.note }
+            if modulo.paginaDisdetta.ripulito.isEmpty { completo.paginaDisdetta = esistente.paginaDisdetta ?? "" }
+            aggiornaServizio(servizio, con: completo, quando)
+        } else {
+            servizio = UUID()
             servizi.metti(Servizio(id: servizio, nome: modulo.nome.ripulito), il: quando.adesso)
+            aggiornaServizio(servizio, con: modulo, quando)
         }
-        aggiornaServizio(servizio, con: modulo, quando)
 
         let nuovo = Abbonamento(
             servizio: servizio, frequenza: modulo.frequenza, inizio: modulo.inizio, fineProva: modulo.fineProva,

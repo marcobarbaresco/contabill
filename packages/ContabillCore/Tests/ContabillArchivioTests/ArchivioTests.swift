@@ -101,6 +101,24 @@ final class ArchivioTests: XCTestCase {
         XCTAssertEqual(try nuovo.leggi(), dati)
     }
 
+    func testRipristinoSopraAltriDati() throws {
+        let (vecchi, quando) = Dati.esempio()
+        let archivio = try Archivio(percorso: percorso())
+        try archivio.scrivi(da: Dati(), a: vecchi)
+
+        // Un altro archivio, con righe sue: di quello vecchio non deve restare nulla.
+        var nuovi = Dati.iniziali(il: quando.adesso) { "\($0)" }
+        let tag = nuovi.tag(chiamato: "altro", quando)!
+        var modulo = ModuloAbbonamento(inizio: quando.oggi.aggiungendo(mesi: -3))
+        modulo.nome = "Unico"
+        modulo.costo = Costo(Euro(5_00))
+        modulo.tag = [tag]
+        nuovi.aggiungi(modulo, quando)
+
+        try archivio.scrivi(da: archivio.leggi(), a: CopiaDiSicurezza(file: CopiaDiSicurezza(nuovi, creata: quando.adesso).file()).dati)
+        XCTAssertEqual(try archivio.leggi(), nuovi)
+    }
+
     func testCopiaDelFile() throws {
         let archivio = try Archivio(percorso: percorso())
         let (dati, _) = Dati.esempio()
