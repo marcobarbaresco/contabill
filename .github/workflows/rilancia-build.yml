@@ -59,8 +59,8 @@ jobs:
             [ "$status" = completed ] || continue
             if [ "$esito" = success ]; then echo "Build riuscita al tentativo $tentativo"; exit 0; fi
 
-            manca_il_mac; motivo=$?
-            [ "$motivo" -eq 2 ] && continue
+            motivo=0; manca_il_mac || motivo=$?
+            if [ "$motivo" -eq 2 ]; then continue; fi
             if [ "$motivo" -eq 1 ]; then echo "Esito «$esito» non dovuto alla mancanza di un Mac: non rilancio"; exit 0; fi
             if [ "$tentativo" -gt "$MAX_RILANCI" ]; then
               echo "::error::Nessun Mac libero dopo $MAX_RILANCI rilanci: riprova più tardi a mano"; exit 1
