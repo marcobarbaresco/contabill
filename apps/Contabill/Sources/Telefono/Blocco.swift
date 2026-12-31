@@ -10,7 +10,7 @@ import SwiftUI
 final class Blocco {
     static let condiviso = Blocco()
 
-    private(set) var attivo = UserDefaults.standard.bool(forKey: "blocco")
+    private(set) var attivo: Bool
     /// Perché il blocco non si può attivare.
     private(set) var problema: String?
     /// Vero se bisogna farsi riconoscere.
@@ -23,11 +23,13 @@ final class Blocco {
     @ObservationIgnored private var finestra: UIWindow?
 
     private init() {
+        var acceso = UserDefaults.standard.bool(forKey: "blocco")
         #if DEBUG
-        if Esempio.attivo { attivo = false }
+        if Esempio.attivo { acceso = false }
         #endif
-        bloccato = attivo
-        appenaAperta = attivo
+        attivo = acceso
+        bloccato = acceso
+        appenaAperta = acceso
     }
 
     func cambia(fase: ScenePhase) {

@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 
 /// Un file creato solo quando si sceglie dove mandarlo.
 nonisolated struct FileDaCondividere: Transferable, Sendable {
-    enum Tipo: Sendable { case excel, csv, copia }
+    nonisolated enum Tipo: Sendable { case excel, csv, copia }
 
     let tipo: Tipo
     let libro: Libro
@@ -25,7 +25,13 @@ nonisolated struct FileDaCondividere: Transferable, Sendable {
     }
 
     static var transferRepresentation: some TransferRepresentation {
-        FileRepresentation(exportedContentType: .data) { SentTransferredFile(try $0.scrivi()) }
+        // Il tipo giusto fa comparire le app giuste nel menu di condivisione.
+        FileRepresentation(exportedContentType: UTType(filenameExtension: "xlsx") ?? .data) { SentTransferredFile(try $0.scrivi()) }
+            .exportingCondition { $0.tipo == .excel }
+        FileRepresentation(exportedContentType: .commaSeparatedText) { SentTransferredFile(try $0.scrivi()) }
+            .exportingCondition { $0.tipo == .csv }
+        FileRepresentation(exportedContentType: .json) { SentTransferredFile(try $0.scrivi()) }
+            .exportingCondition { $0.tipo == .copia }
     }
 
     private func scrivi() throws -> URL {

@@ -228,7 +228,8 @@ struct ModuloView: View {
         bozza.modulo.nome = nome
         let dati = modello.libro.dati
         let mio = dati.servizio(chiamato: nome), noto = noto ?? ServiziNoti.chiamato(nome)
-        metti(mio?.categoria ?? noto.flatMap { dati.categorie[$0.categoria.id]?.id } ?? iniziale.modulo.categoria, in: \.modulo.categoria, .categoria)
+        let categoria: UUID? = mio?.categoria ?? noto.flatMap { dati.categorie[$0.categoria.id]?.id } ?? iniziale.modulo.categoria
+        metti(categoria, in: \.modulo.categoria, .categoria)
         metti(mio?.tag, in: \.modulo.tag, .tag)
         metti(mio?.paginaDisdetta ?? noto?.paginaDisdetta, in: \.modulo.paginaDisdetta, .pagina)
     }
