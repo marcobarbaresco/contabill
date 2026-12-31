@@ -1,6 +1,6 @@
 /// I simboli di sistema usati dall'app, tutti qui: un nome sbagliato non dà
 /// errori, lascia solo un buco. Lo script delle schermate controlla l'elenco.
-enum Simbolo {
+nonisolated enum Simbolo {
     static let riepilogo = "chart.bar.fill"
     static let abbonamenti = "arrow.triangle.2.circlepath"
     static let addebiti = "list.bullet.rectangle.portrait"

@@ -2,7 +2,7 @@ import ContabillCore
 import Foundation
 
 /// Ciò che si sta scrivendo nella scheda. I prezzi restano testo finché non si salva.
-struct Bozza: Equatable {
+nonisolated struct Bozza: Equatable {
     var modulo: ModuloAbbonamento
     /// Nella valuta scelta.
     var prezzo = ""
