@@ -7,7 +7,8 @@ name: build-simulator
 
 on:
   pull_request:
-    paths-ignore: ["**.md", "docs/**"]
+    # Solo se cambia l'app: i Mac di GitHub sono pochi.
+    paths: ["apps/**", "packages/**", ".github/actions/**"]
   workflow_dispatch:
 
 permissions:

@@ -1,0 +1,70 @@
+name: rilancia-build
+
+# GitHub annulla i job che per 15 minuti non trovano un Mac libero. Questo
+# workflow, su Linux, li rilancia fino a 10 volte. Riconosce il caso
+# dall'annotazione di GitHub: gli errori veri e gli annullamenti fatti a mano
+# non vengono rilanciati.
+#
+# Un solo job segue la build fino alla fine, perché un rilancio fatto con
+# GITHUB_TOKEN potrebbe non far ripartire questo workflow.
+
+on:
+  workflow_run:
+    workflows: [testflight, build-simulator]
+    types: [completed]
+
+permissions:
+  actions: write   # rilancio
+  checks: read     # annotazioni
+
+concurrency:
+  group: rilancia-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  rilancia:
+    if: >-
+      github.event.workflow_run.conclusion != 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - name: Rilancia finché si trova un Mac
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_ID: ${{ github.event.workflow_run.id }}
+          MAX_RILANCI: "10"
+          PAUSA: "60"
+        run: |
+          set -uo pipefail
+          run="repos/$REPO/actions/runs/$RUN_ID"
+
+          # 0 = manca il Mac, 1 = altro motivo, 2 = GitHub non risponde
+          manca_il_mac() {
+            local ids id note
+            ids=$(gh api "$run/jobs?filter=latest&per_page=100" \
+              --jq '.jobs[] | select(.conclusion == "cancelled" or .conclusion == "failure") | .id') || return 2
+            for id in $ids; do
+              note=$(gh api "repos/$REPO/check-runs/$id/annotations" --jq '.[].message') || return 2
+              case "$note" in *"was not acquired by Runner"*) return 0 ;; esac
+            done
+            return 1
+          }
+
+          while true; do
+            sleep "$PAUSA"
+            stato=$(gh api "$run" --jq '[.status, .conclusion // "-", .run_attempt] | @tsv') || continue
+            read -r status esito tentativo <<< "$stato"
+            [ "$status" = completed ] || continue
+            if [ "$esito" = success ]; then echo "Build riuscita al tentativo $tentativo"; exit 0; fi
+
+            manca_il_mac; motivo=$?
+            [ "$motivo" -eq 2 ] && continue
+            if [ "$motivo" -eq 1 ]; then echo "Esito «$esito» non dovuto alla mancanza di un Mac: non rilancio"; exit 0; fi
+            if [ "$tentativo" -gt "$MAX_RILANCI" ]; then
+              echo "::error::Nessun Mac libero dopo $MAX_RILANCI rilanci: riprova più tardi a mano"; exit 1
+            fi
+            echo "Nessun Mac libero al tentativo $tentativo: rilancio $tentativo di $MAX_RILANCI"
+            gh api -X POST "$run/rerun" --silent || echo "::warning::Rilancio non riuscito, riprovo"
+          done

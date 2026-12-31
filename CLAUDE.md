@@ -73,8 +73,9 @@ Apple Intelligence propone e l'utente conferma. Non calcola mai un totale.
 | Workflow | Quando | Cosa fa |
 | --- | --- | --- |
 | `test-linux.yml` | Pull request, push su `main`, a mano | `swift test` sui package |
-| `build-simulator.yml` | Pull request, a mano | Compila senza firma |
+| `build-simulator.yml` | Pull request che toccano l'app, a mano | Compila senza firma |
 | `testflight.yml` | Push su `main`, a mano, ogni due mesi | Firma e carica su TestFlight |
+| `rilancia-build.yml` | Dopo una build Mac non riuscita | La rilancia, fino a 10 volte, solo se mancava un Mac libero |
 
 - Xcode 27.2 su runner `xcode-27`. Per cambiarlo: `XCODE_VERSION` nei due
   workflow Mac, `xcodeVersion` in `project.yml` e questa riga.
