@@ -37,7 +37,7 @@ struct Radice: View {
         .sheet(item: $navigazione.pannello) { pannello in
             PannelloView(pannello: pannello)
         }
-        .alert("Qualcosa è andato storto", isPresented: $modello.errore.presente) {
+        .alert("Qualcosa è andato storto", isPresented: $modello.errore.presente()) {
             Button("OK") {}
         } message: {
             Text(modello.errore ?? "")

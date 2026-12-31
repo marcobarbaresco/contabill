@@ -16,7 +16,7 @@ struct RiepilogoView: View {
                 List {
                     SchedaMese(libro: libro)
                     DaControllare(libro: libro)
-                    ProssimiRinnovi(libro: libro)
+                    RinnoviVicini(libro: libro)
                     AnnoInCifre(libro: libro)
                 }
                 .elencoContabill()
@@ -191,7 +191,7 @@ private struct DaControllare: View {
 
 // MARK: - Prossimi rinnovi
 
-private struct ProssimiRinnovi: View {
+private struct RinnoviVicini: View {
     let libro: Libro
 
     var body: some View {

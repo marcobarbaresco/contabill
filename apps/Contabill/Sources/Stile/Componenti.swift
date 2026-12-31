@@ -306,7 +306,3 @@ extension Binding {
         Binding<Bool> { wrappedValue != nil } set: { if !$0 { wrappedValue = nil } }
     }
 }
-
-extension Binding where Value == String? {
-    var presente: Binding<Bool> { presente() }
-}

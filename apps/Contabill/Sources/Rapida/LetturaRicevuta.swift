@@ -19,8 +19,8 @@ enum LetturaRicevuta {
         return trovati.compactMap { trovato -> PezzoDiTesto? in
             guard let testo = trovato.topCandidates(1).first?.string else { return nil }
             // Vision misura dal basso, da 0 a 1.
-            let sopra = trovato.topLeft.y, sotto = trovato.bottomLeft.y
-            return PezzoDiTesto(testo: testo, sinistra: trovato.topLeft.x, centro: 1 - (sopra + sotto) / 2, altezza: abs(sopra - sotto))
+            let sopra = Double(trovato.topLeft.y), sotto = Double(trovato.bottomLeft.y)
+            return PezzoDiTesto(testo: testo, sinistra: Double(trovato.topLeft.x), centro: 1 - (sopra + sotto) / 2, altezza: abs(sopra - sotto))
         }.righe
     }
 }

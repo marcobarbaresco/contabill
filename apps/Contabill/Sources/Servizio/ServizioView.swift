@@ -228,28 +228,18 @@ private struct BarraAnno: View {
 /// Il prezzo a gradini: ogni gradino è una variazione, con la sua data.
 private struct GraficoPrezzi: View {
     let prezzi: [PuntoPrezzo]
-    @ScaledMetric(relativeTo: .subheadline) private var scala: CGFloat = 1
+    @ScaledMetric(relativeTo: .subheadline) private var caratteri: CGFloat = 1
+
+    private var scala: CGFloat { min(caratteri, 1.4) }
+    private var sopra: CGFloat { 26 * scala }
+    private static let salto: CGFloat = 26
 
     var body: some View {
-        let scala = min(scala, 1.4)
         GeometryReader { spazio in
             let passo = spazio.size.width / CGFloat(prezzi.count)
-            let minimo = prezzi.map(\.costo.euro.centesimi).min() ?? 0, massimo = prezzi.map(\.costo.euro.centesimi).max() ?? 0
-            let sopra = 26 * scala
-            func y(_ prezzo: PuntoPrezzo) -> CGFloat {
-                massimo == minimo ? sopra + 13 : sopra + 26 * (1 - CGFloat(prezzo.costo.euro.centesimi - minimo) / CGFloat(massimo - minimo))
-            }
-            Path { linea in
-                for (numero, prezzo) in prezzi.enumerated() {
-                    let da = CGPoint(x: CGFloat(numero) * passo + (numero == 0 ? 2 : 0), y: y(prezzo))
-                    if numero == 0 { linea.move(to: da) } else { linea.addLine(to: da) }
-                    linea.addLine(to: CGPoint(x: CGFloat(numero + 1) * passo - (numero == prezzi.count - 1 ? 2 : 0), y: y(prezzo)))
-                }
-            }
-            .stroke(.dato, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-
+            linea(passo).stroke(.dato, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
             ForEach(Array(prezzi.enumerated()), id: \.element.id) { numero, prezzo in
-                let x = CGFloat(numero) * passo + (numero == 0 ? 2 : 8)
+                let x = CGFloat(numero) * passo + 2
                 HStack(spacing: 6) {
                     Text(prezzo.costo.euro.testo).foregroundStyle(.testo)
                     if let variazione = prezzo.variazione {
@@ -259,28 +249,36 @@ private struct GraficoPrezzi: View {
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
                 .fixedSize()
-                .modifier(DaSinistra())
-                .offset(x: x, y: y(prezzo) - 26 * scala)
+                .offset(x: numero == 0 ? x : x + 6, y: y(prezzo) - sopra)
                 Text(prezzo.dal.meseAnno.conIniziale)
                     .font(.footnote).foregroundStyle(.testoSecondario).fixedSize()
-                    .modifier(DaSinistra())
-                    .offset(x: CGFloat(numero) * passo + (numero == 0 ? 2 : 0), y: sopra + 26 + 10)
+                    .offset(x: x, y: sopra + Self.salto + 10)
             }
         }
-        .frame(height: 26 * scala + 26 + 10 + 20 * scala)
+        .frame(height: sopra + Self.salto + 10 + 20 * scala)
         .accessibilityElement()
         .accessibilityLabel(Text("Storico prezzi"))
         .accessibilityValue(Text(descrizione))
     }
 
+    /// Il più caro sta in alto, il più economico in basso.
+    private func y(_ prezzo: PuntoPrezzo) -> CGFloat {
+        let tutti = prezzi.map(\.costo.euro.centesimi)
+        guard let minimo = tutti.min(), let massimo = tutti.max(), massimo > minimo else { return sopra + Self.salto / 2 }
+        return sopra + Self.salto * (1 - CGFloat(prezzo.costo.euro.centesimi - minimo) / CGFloat(massimo - minimo))
+    }
+
+    private func linea(_ passo: CGFloat) -> Path {
+        Path { linea in
+            linea.move(to: CGPoint(x: 2, y: y(prezzi[0])))
+            for (numero, prezzo) in prezzi.enumerated() {
+                linea.addLine(to: CGPoint(x: max(2, CGFloat(numero) * passo), y: y(prezzo)))
+                linea.addLine(to: CGPoint(x: CGFloat(numero + 1) * passo - 2, y: y(prezzo)))
+            }
+        }
+    }
+
     private var descrizione: String {
         prezzi.map { "\($0.dal.meseAnno), \($0.costo.euro.testo)" + ($0.variazione.map { ", \($0.variazione)" } ?? "") }.joined(separator: ". ")
-    }
-}
-
-/// Mette la vista con l'angolo in alto a sinistra nell'origine.
-private struct DaSinistra: ViewModifier {
-    func body(content: Content) -> some View {
-        content.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 }
