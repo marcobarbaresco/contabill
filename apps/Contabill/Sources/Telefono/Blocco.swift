@@ -33,7 +33,9 @@ final class Blocco {
     }
 
     func cambia(fase: ScenePhase) {
-        guard attivo else { return }
+        // Spento il blocco non deve restare nessuna copertura, nemmeno quella messa
+        // mentre compariva la richiesta di Face ID per spegnerlo.
+        guard attivo else { return scopri() }
         switch fase {
         case .background:
             bloccato = true
@@ -74,6 +76,7 @@ final class Blocco {
         attivo = nuovo
         bloccato = false
         appenaAperta = false
+        scopri()
         UserDefaults.standard.set(nuovo, forKey: "blocco")
         await Spotlight.aggiorna(Modello.condiviso.libro)
     }
