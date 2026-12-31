@@ -30,6 +30,8 @@ final class VetrinaTests: XCTestCase {
         let voci = Vetrina(libro).prossimi(20, oggi: libro.oggi)
         let annuale = voci.first { $0.nome == "Amazon Prime" }
         XCTAssertEqual(annuale?.entro, annuale?.data.aggiungendo(giorni: -1))
+        let prova = voci.first { $0.nome == "Audible" }
+        XCTAssertEqual(prova?.entro, prova?.data.aggiungendo(giorni: -1), "La fine della prova conta anche se è mensile")
         XCTAssertNil(voci.first { $0.nome == "Netflix" }?.entro, "Per un mensile il termine non è importante")
     }
 

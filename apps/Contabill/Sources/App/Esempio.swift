@@ -22,6 +22,7 @@ enum Esempio {
 
     /// Apre la schermata e, quando è ferma, lo scrive in uscita per lo script.
     static func apri(in navigazione: Navigazione, _ modello: Modello) async {
+        if argomenti.contains("-prova-salvataggio") { salvaProva(modello) }
         guard attivo else { return }
         for simbolo in Simbolo.tutti where UIImage(systemName: simbolo) == nil { scrivi("SIMBOLO MANCANTE \(simbolo)") }
 
@@ -67,6 +68,17 @@ enum Esempio {
         scrivi("SCHERMATA PRONTA")
     }
 
+    /// Mette un abbonamento inventato nell'archivio vero, quello su file: al prossimo
+    /// avvio l'app deve ritrovarlo.
+    private static func salvaProva(_ modello: Modello) {
+        guard modello.libro.dati.senzaServizi else { return }
+        var modulo = ModuloAbbonamento(inizio: modello.libro.oggi.aggiungendo(mesi: -5))
+        modulo.nome = "Salvato e ritrovato"
+        modulo.costo = Costo(Euro(9_99))
+        modulo.categoria = CategoriaIniziale.altro.id
+        modello.esegui { $0.aggiungi(modulo, $1) }
+    }
+
     /// Gli elenchi sullo schermo: SwiftUI non permette di scorrerli da fuori.
     private static var elenchi: [UICollectionView] {
         func dentro(_ vista: UIView) -> [UICollectionView] { [vista as? UICollectionView].compactMap(\.self) + vista.subviews.flatMap(dentro) }
@@ -83,19 +95,19 @@ struct ProvaWidget: View {
 
     var body: some View {
         ScrollView {
-            VStack(spacing: 20) {
+            VStack(spacing: 12) {
+                HStack(spacing: 16) {
+                    cornice(172, 76, .scheda) { VistaSpesa(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
+                    cornice(172, 76, .scheda) { VistaRinnovi(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
+                }
                 HStack(spacing: 20) {
                     cornice(170, 170, .scheda) { VistaSpesa(giornata: giornata, famiglia: .systemSmall) }
                     cornice(170, 170, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemSmall) }
                 }
                 cornice(360, 170, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemMedium) }
                 cornice(360, 376, .superficie) { VistaRinnovi(giornata: giornata, famiglia: .systemLarge) }
-                HStack(spacing: 20) {
-                    cornice(172, 76, .scheda) { VistaSpesa(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
-                    cornice(172, 76, .scheda) { VistaRinnovi(giornata: giornata, famiglia: .accessoryRectangular).foregroundStyle(.white) }
-                }
             }
-            .padding(.vertical, 40)
+            .padding(.vertical, 8)
         }
         .frame(maxWidth: .infinity)
         .background(.sfondo)

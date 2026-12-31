@@ -11,7 +11,7 @@ public struct Vetrina: Codable, Hashable, Sendable {
         public let tinta: Tinta
         public let data: DataCivile
         public let euro: Euro
-        /// L'ultimo giorno per disdire, se conta davvero.
+        /// L'ultimo giorno per disdire, se conta davvero: prove gratuite, annuali, contratti con preavviso.
         public let entro: DataCivile?
 
         public var id: String { "\(servizio)-\(data.iso)" }
@@ -23,8 +23,10 @@ public struct Vetrina: Codable, Hashable, Sendable {
     public init(_ libro: Libro) {
         let mese = MeseCivile(libro.oggi)
         voci = libro.voci(in: mese.primo...mese.aggiungendo(2).ultimo).map { voce in
-            let abbonamento = libro.dati.abbonamenti[voce.abbonamento]
-            let termine = abbonamento.flatMap { $0.termineImportante ? $0.termineDisdetta(oggi: libro.oggi) : nil }
+            let termine = libro.dati.abbonamenti[voce.abbonamento].flatMap { abbonamento in
+                let conta = abbonamento.termineImportante || abbonamento.stato(oggi: libro.oggi) == .inProva(fino: voce.data)
+                return conta ? abbonamento.termineDisdetta(oggi: libro.oggi) : nil
+            }
             return Voce(servizio: voce.servizio, nome: libro.dati.servizi[voce.servizio]?.nome ?? "",
                         tinta: libro.categoria(di: voce.servizio)?.tinta ?? .ardesia, data: voce.data, euro: voce.euro,
                         entro: termine?.rinnovo == voce.data ? termine?.entro : nil)
