@@ -41,7 +41,7 @@ struct CopieView: View {
                 esito = modello.ripristina(copia) ? "Copia ripristinata." : nil
             }
         } message: { copia in
-            Text("La copia del \(DataCivile(copia.creata).completa) contiene \(copia.dati.servizi.quante) servizi e \(copia.dati.addebiti.quante) addebiti. Sostituirà tutto quello che c’è ora.")
+            Text("La copia è del \(DataCivile(copia.creata).completa). Servizi: \(copia.dati.servizi.quante), addebiti: \(copia.dati.addebiti.quante). Sostituirà tutto quello che c’è ora.")
         }
     }
 

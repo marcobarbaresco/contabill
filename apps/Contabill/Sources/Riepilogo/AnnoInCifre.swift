@@ -53,7 +53,7 @@ struct AnnoInCifre: View {
         if let picco = riepilogo.picco {
             let nome = libro.dati.servizi[picco.servizio]?.nome ?? ""
             let mese = picco.data.istante().formatted(.dateTime.month(.wide))
-            return String(localized: "A \(mese) pesa \(nome), \(picco.euro.testo)")
+            return String(localized: "A \(mese) c’è \(nome), \(picco.euro.testo)")
         }
         if riepilogo.totale.previsto > .zero { return String(localized: "Di cui \(riepilogo.totale.previsto.testo) ancora previsti") }
         return String(localized: "Tutti gli addebiti dell’anno")
@@ -79,7 +79,7 @@ private struct GraficoAnno: View {
                         // La cifra solo sul mese più caro, senza allargare la colonna.
                         Color.clear.frame(height: 14).overlay {
                             if voce.mese == piuCaro {
-                                Text(voce.totale.tutto.testo).font(.system(size: min(carattere, 15), weight: .semibold)).foregroundStyle(.testo).fixedSize()
+                                Text(voce.totale.tutto.decimale.formatted(.number.precision(.fractionLength(2)))).font(.system(size: min(carattere, 15), weight: .semibold)).foregroundStyle(.testo).fixedSize()
                             }
                         }
                         barra(alta, corrente: corrente, futuro: voce.mese > MeseCivile(oggi))

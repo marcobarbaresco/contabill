@@ -186,7 +186,7 @@ struct RigaAbbonamento: View {
     private var dettaglio: String {
         switch voce.stato {
         case .inProva(let fino): return String(localized: "In prova fino \(fino.conAl)")
-        case .disdetto(let fino): return String(localized: "Disdetto, attivo fino \(fino.conAl)")
+        case .disdetto(let fino): return String(localized: "Disdetto, attivo fino \(fino.conAl(oggi: libro.oggi))")
         case .terminato(let il): return String(localized: "Terminato \(il.conArticolo)")
         case .inPausa(let fino?): return String(localized: "Riprende \(fino.conArticolo)")
         case .inPausa(nil): return String(localized: "In pausa")
@@ -252,9 +252,10 @@ struct AzioniAbbonamento: View {
     @Environment(Modello.self) private var modello
     @Environment(Navigazione.self) private var navigazione
     let voce: VoceAbbonamento
+    var conModifica = true
 
     var body: some View {
-        Button("Modifica", systemImage: Simbolo.modifica) { navigazione.pannello = .modifica(voce.id) }
+        if conModifica { Button("Modifica", systemImage: Simbolo.modifica) { navigazione.pannello = .modifica(voce.id) } }
         switch voce.stato {
         case .attivo, .inProva:
             Button("Ho disdetto", systemImage: Simbolo.disdici) { navigazione.pannello = .disdetta(voce.id) }

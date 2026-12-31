@@ -1,0 +1,69 @@
+{
+  "sourceLanguage" : "it",
+  "strings" : {
+    "Aggiungi un abbonamento in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Aggiungi un abbonamento in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Add a subscription in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Prossimi rinnovi in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Prossimi rinnovi in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Next renewals in ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Spesa del mese in ${applicationName}" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Spesa del mese in ${applicationName}"
+            ]
+          }
+        },
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "This month’s spending in ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

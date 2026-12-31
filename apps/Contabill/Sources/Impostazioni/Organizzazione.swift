@@ -74,7 +74,7 @@ private struct SchedaCategoria: View {
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 48), spacing: 8)], spacing: 8) {
                         ForEach(Tinta.allCases, id: \.self) { tinta in
                             Button { categoria.tinta = tinta } label: {
-                                Circle().fill(tinta.testo).frame(width: 32, height: 32)
+                                Circle().fill(tinta.fondo).frame(width: 32, height: 32)
                                     .overlay { if tinta == categoria.tinta { Circle().strokeBorder(Color.accentColor, lineWidth: 3).frame(width: 44, height: 44) } }
                                     .frame(width: 48, height: 48)
                                     .contentShape(.rect)

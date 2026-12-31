@@ -5,7 +5,7 @@ import SwiftUI
 /// La scheda di un abbonamento, nuovo o da modificare. Per uno nuovo basta una
 /// frase o la foto di una ricevuta: l'app compila i campi e chi la usa controlla.
 struct ModuloView: View {
-    enum Campo: Hashable { case nome, categoria, prezzo, frequenza, inizio, prova, metodo, pagina }
+    enum Campo: Hashable { case nome, categoria, tag, prezzo, frequenza, inizio, prova, metodo, pagina }
     private enum Fuoco: Hashable { case frase, prezzo, inEuro, pagina, note }
 
     @Environment(Modello.self) private var modello
@@ -20,6 +20,7 @@ struct ModuloView: View {
     @State private var compilati = 0
     @State private var lettura = Lettura.ferma
     @State private var chiediPortata = false
+    @State private var chiediScarta = false
     @State private var chiediElimina = false
     @State private var scansiona = false
     @State private var scegliFoto = false
@@ -86,7 +87,11 @@ struct ModuloView: View {
 
     @ToolbarContentBuilder private var barra: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Chiudi", systemImage: Simbolo.chiudi) { chiudi() }.labelStyle(.iconOnly)
+            Button("Chiudi", systemImage: Simbolo.chiudi) { if bozza == iniziale { chiudi() } else { chiediScarta = true } }
+                .labelStyle(.iconOnly)
+                .confirmationDialog("Scartare le modifiche?", isPresented: $chiediScarta, titleVisibility: .visible) {
+                    Button("Scarta", role: .destructive) { chiudi() }
+                }
         }
         ToolbarItem(placement: .confirmationAction) {
             Button("Salva") { salva() }
@@ -206,35 +211,31 @@ struct ModuloView: View {
         lettura = scheda.nome == nil && scheda.importo == nil ? .senzaEsito : .ferma
     }
 
-    /// Riempie i campi non scritti a mano.
+    /// Riempie i campi. Ciò che questa lettura non trova torna al valore di partenza.
     private func applica(_ scheda: SchedaLetta) {
-        func se<Valore>(_ campo: Campo, _ valore: Valore?, _ scrivi: (Valore) -> Void) {
-            if let valore, !aMano.contains(campo) { scrivi(valore) }
-        }
-        se(.nome, scheda.nome) { compila(nome: $0, noto: scheda.noto) }
-        se(.prezzo, scheda.importo) {
-            bozza.prezzo = Bozza.scritto($0)
-            bozza.valuta = scheda.valuta ?? "EUR"
-        }
-        se(.frequenza, scheda.frequenza) { bozza.modulo.frequenza = $0 }
-        se(.inizio, scheda.inizio) { bozza.modulo.inizio = $0 }
-        se(.prova, scheda.fineProva) { bozza.modulo.fineProva = $0 }
-        se(.metodo, scheda.metodo) { bozza.modulo.metodo = $0 }
+        if !aMano.contains(.nome) { compila(nome: scheda.nome ?? "", noto: scheda.noto) }
+        metti(scheda.importo.map(Bozza.scritto), in: \.prezzo, .prezzo)
+        metti(scheda.valuta, in: \.valuta, .prezzo)
+        metti(scheda.frequenza, in: \.modulo.frequenza, .frequenza)
+        metti(scheda.inizio, in: \.modulo.inizio, .inizio)
+        metti(scheda.fineProva, in: \.modulo.fineProva, .prova)
+        metti(scheda.metodo, in: \.modulo.metodo, .metodo)
         compilati = scheda.campi
     }
 
-    /// Un servizio già usato porta con sé categoria e tag, uno noto la categoria.
+    /// Un servizio già usato porta con sé categoria, tag e pagina, uno noto solo categoria e pagina.
     private func compila(nome: String, noto: ServizioNoto?) {
         bozza.modulo.nome = nome
-        if let esistente = modello.libro.dati.servizio(chiamato: nome) {
-            if !aMano.contains(.categoria) { bozza.modulo.categoria = esistente.categoria }
-            bozza.modulo.tag = esistente.tag
-            bozza.modulo.paginaDisdetta = esistente.paginaDisdetta ?? ""
-        } else if let noto = noto ?? ServiziNoti.chiamato(nome) {
-            let categoria = modello.libro.dati.categorie[noto.categoria.id]?.id
-            if !aMano.contains(.categoria), let categoria { bozza.modulo.categoria = categoria }
-            if !aMano.contains(.pagina) { bozza.modulo.paginaDisdetta = noto.paginaDisdetta ?? "" }
-        }
+        let dati = modello.libro.dati
+        let mio = dati.servizio(chiamato: nome), noto = noto ?? ServiziNoti.chiamato(nome)
+        metti(mio?.categoria ?? noto.flatMap { dati.categorie[$0.categoria.id]?.id } ?? iniziale.modulo.categoria, in: \.modulo.categoria, .categoria)
+        metti(mio?.tag, in: \.modulo.tag, .tag)
+        metti(mio?.paginaDisdetta ?? noto?.paginaDisdetta, in: \.modulo.paginaDisdetta, .pagina)
+    }
+
+    /// Un campo scritto a mano non si tocca.
+    private func metti<Valore>(_ valore: Valore?, in percorso: WritableKeyPath<Bozza, Valore>, _ campo: Campo) {
+        if !aMano.contains(campo) { bozza[keyPath: percorso] = valore ?? iniziale[keyPath: percorso] }
     }
 
     /// Un collegamento che ricorda se il campo è stato cambiato a mano.
@@ -269,6 +270,17 @@ struct ModuloView: View {
                 }
             }
             RigaScelta("Categoria", libro.categorie.map { ($0.id, $0.nome) }, campo(\.modulo.categoria, .categoria), vuoto: String(localized: "Nessuna"))
+        } piede: {
+            if modifica == nil, giaAttivo { Text("Hai già un abbonamento attivo a questo servizio: ne aggiungi un secondo.").foregroundStyle(.scadenza) }
+        }
+    }
+
+    /// Vero se il servizio ha già un abbonamento non terminato.
+    private var giaAttivo: Bool {
+        let libro = modello.libro
+        guard let servizio = libro.dati.servizio(chiamato: bozza.modulo.nome) else { return false }
+        return libro.abbonamenti(di: servizio.id).contains { abbonamento in
+            if case .terminato = abbonamento.stato(oggi: libro.oggi) { false } else { true }
         }
     }
 
@@ -306,8 +318,6 @@ struct ModuloView: View {
                     Text("Primo addebito").foregroundStyle(.testoSecondario)
                 }
             }
-        } piede: {
-            if let testo = riepilogo { Text(testo) }
         }
     }
 
@@ -335,7 +345,7 @@ struct ModuloView: View {
             }
             RigaScelta("Avvisami", [Int?](arrayLiteral: nil, 0, 1, 2, 3, 7, 14, 30).map { ($0, anticipoScritto($0)) }, $bozza.modulo.avviso)
             NavigationLink {
-                SceltaTag(scelti: $bozza.modulo.tag)
+                SceltaTag(scelti: campo(\.modulo.tag, .tag))
             } label: {
                 LabeledContent {
                     let nomi = libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome)
@@ -349,6 +359,8 @@ struct ModuloView: View {
                     Text("Tag").foregroundStyle(.testoSecondario)
                 }
             }
+        } piede: {
+            if let riepilogo { Text(riepilogo) }
         }
     }
 

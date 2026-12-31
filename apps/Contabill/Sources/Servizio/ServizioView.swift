@@ -39,7 +39,7 @@ struct ServizioView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu("Altre azioni", systemImage: Simbolo.altro) {
-                    if let principale = scheda.principale { AzioniAbbonamento(voce: principale) }
+                    if let principale = scheda.principale { AzioniAbbonamento(voce: principale, conModifica: false) }
                     Divider()
                     Button("Aggiungi un addebito", systemImage: Simbolo.aggiungi) { navigazione.pannello = .nuovoAddebito(servizio: id) }
                 }
@@ -242,13 +242,16 @@ private struct GraficoPrezzi: View {
                 let x = CGFloat(numero) * passo + 2
                 HStack(spacing: 6) {
                     Text(prezzo.costo.euro.testo).foregroundStyle(.testo)
+                    Spacer(minLength: 0)
                     if let variazione = prezzo.variazione {
                         Text(variazione.variazione).foregroundStyle(variazione > 0 ? .scadenza : .dato)
                     }
                 }
                 .font(.subheadline.weight(.semibold))
                 .monospacedDigit()
-                .fixedSize()
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(width: passo - (numero == 0 ? 4 : 10))
                 .offset(x: numero == 0 ? x : x + 6, y: y(prezzo) - sopra)
                 Text(prezzo.dal.meseAnno.conIniziale)
                     .font(.footnote).foregroundStyle(.testoSecondario).fixedSize()

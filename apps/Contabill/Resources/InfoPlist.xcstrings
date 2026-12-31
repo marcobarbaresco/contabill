@@ -1,0 +1,40 @@
+{
+  "sourceLanguage" : "it",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve per fotografare una ricevuta e compilare la scheda."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to photograph a receipt and fill in the form."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Serve per sbloccare Contabill, se attivi il blocco."
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Used to unlock Contabill, if you turn on the lock."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

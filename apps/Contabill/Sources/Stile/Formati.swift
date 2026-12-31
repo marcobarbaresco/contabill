@@ -59,6 +59,12 @@ extension DataCivile {
         return (vuoleApostrofo ? "all’" : "al ") + giornoMese
     }
 
+    /// «fino al 15» se è vicino, «fino al 15 marzo» se no.
+    func conAl(oggi: DataCivile) -> String {
+        guard Self.inItaliano, (0..<28).contains(giorni(da: oggi)) else { return conAl }
+        return (vuoleApostrofo ? "all’" : "al ") + "\(giorno)"
+    }
+
     private var articolo: String { vuoleApostrofo ? "l’" : "il " }
     private var vuoleApostrofo: Bool { giorno == 8 || giorno == 11 }
 }

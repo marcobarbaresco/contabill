@@ -176,9 +176,9 @@ private struct DaControllare: View {
         switch controllo {
         case .prova(let servizio, let fino, let poi, let frequenza):
             let prezzo = poi.map { "\($0.euro.testo) \(frequenza.dopoIlPrezzo)" } ?? ""
-            return (String(localized: "\(nome(servizio)): la prova finisce \(fino.conArticolo)"), String(localized: "Poi \(prezzo)"), true)
+            return (String(localized: "\(nome(servizio)): la prova finisce \(fino.soloGiorno)"), String(localized: "Poi \(prezzo)"), true)
         case .termine(let servizio, let termine, let costo):
-            return (String(localized: "\(nome(servizio)): disdici entro \(termine.entro.conArticolo)"),
+            return (String(localized: "\(nome(servizio)): disdici entro \(termine.entro.soloGiorno)"),
                     String(localized: "Altrimenti si rinnova \(termine.rinnovo.conArticolo), \(costo?.euro.testo ?? "")"), true)
         case .conferme(let quante, let servizi, let totale):
             return (String(localized: "\(quante) addebiti da confermare"), "\(elencoBreve(servizi.map(nome))), \(totale.testo)", false)
@@ -215,7 +215,9 @@ private struct RinnoviVicini: View {
         guard let data = voce.prossimo else { return "" }
         let quando = data.relativa(oggi: libro.oggi)
         guard let termine = voce.termineVicino else { return quando }
-        return String(localized: "\(quando), disdici entro \(termine.entroRispettoA(data))")
+        let entro = termine.entroRispettoA(data)
+        if voce.abbonamento.frequenza == .annuale { return String(localized: "Annuale, disdici entro \(entro)") }
+        return String(localized: "\(quando), disdici entro \(entro)")
     }
 }
 

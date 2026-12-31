@@ -79,3 +79,7 @@ jobs:
           git add .
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -q -m "Schermate"
           git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" schermate
+
+      # Per ultimo: se manca una traduzione, le schermate ci sono lo stesso.
+      - name: Ogni testo ha la traduzione
+        run: python3 scripts/controlla_testi.py "apps/$APP/build/DerivedData" "apps/$APP/Resources/Localizable.xcstrings"
