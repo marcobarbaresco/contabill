@@ -138,6 +138,16 @@ final class LettoreTests: XCTestCase {
         XCTAssertEqual(lettore.leggiRicevuta([]).campi, 0)
     }
 
+    func testRicomporreLeRigheDellaRicevuta() {
+        let pezzi = [
+            PezzoDiTesto(testo: "11,99 €", sinistra: 0.7, centro: 0.52, altezza: 0.04), PezzoDiTesto(testo: "Netflix", sinistra: 0.1, centro: 0.1, altezza: 0.06),
+            PezzoDiTesto(testo: "Totale", sinistra: 0.1, centro: 0.51, altezza: 0.04), PezzoDiTesto(testo: "2,16 €", sinistra: 0.7, centro: 0.46, altezza: 0.04),
+            PezzoDiTesto(testo: "IVA", sinistra: 0.1, centro: 0.455, altezza: 0.04),
+        ]
+        XCTAssertEqual(pezzi.righe, ["Netflix", "IVA 2,16 €", "Totale 11,99 €"])
+        XCTAssertEqual(lettore.leggiRicevuta(pezzi.righe).importo, 11_99)
+    }
+
     func testCompletare() {
         var regole = SchedaLetta()
         regole.importo = 5_00

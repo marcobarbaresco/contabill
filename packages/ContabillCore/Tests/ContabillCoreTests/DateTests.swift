@@ -93,6 +93,15 @@ final class ImportiTests: XCTestCase {
         XCTAssertEqual(Decimal(string: "15164.5")!.arrotondato, 15_165)
         XCTAssertEqual(Decimal(string: "-15164.5")!.arrotondato, -15_165)
     }
+
+    func testImportiScrittiAMano() {
+        let casi: [(String, Int?)] = [
+            ("13,99", 13_99), ("13.99", 13_99), ("13,9", 13_90), ("13", 13_00), ("13,", 13_00), (",5", 50), (" 1 299,50 € ", 1_299_50),
+            ("1.299", 1_299_00), ("1.299,00", 1_299_00), ("1,299.00", 1_299_00), ("-4,50", -4_50), ("0", 0),
+            ("", nil), ("abc", nil), ("1,2345", nil), ("12,x", nil), ("99999999999999999999", nil),
+        ]
+        for (testo, centesimi) in casi { XCTAssertEqual(Euro(scritto: testo)?.centesimi, centesimi, testo) }
+    }
 }
 
 final class VersioneAppTests: XCTestCase {

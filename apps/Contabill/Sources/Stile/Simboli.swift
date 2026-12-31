@@ -1,0 +1,50 @@
+/// I simboli di sistema usati dall'app, tutti qui: un nome sbagliato non dà
+/// errori, lascia solo un buco. Lo script delle schermate controlla l'elenco.
+enum Simbolo {
+    static let riepilogo = "chart.bar.fill"
+    static let abbonamenti = "arrow.triangle.2.circlepath"
+    static let addebiti = "list.bullet.rectangle.portrait"
+
+    static let aggiungi = "plus"
+    static let calendario = "calendar"
+    static let impostazioni = "gearshape"
+    static let filtri = "line.3.horizontal.decrease"
+    static let esporta = "square.and.arrow.up"
+    static let importa = "square.and.arrow.down"
+    static let altro = "ellipsis"
+    static let scelto = "checkmark"
+    static let selezione = "checkmark.circle"
+    static let chiudi = "xmark"
+    static let modifica = "pencil"
+    static let elimina = "trash"
+    static let destra = "chevron.right"
+    static let sinistra = "chevron.left"
+
+    static let conferma = "checkmark.circle.fill"
+    static let disdici = "xmark.circle"
+    static let annulla = "arrow.uturn.backward"
+    static let pausa = "pause.circle"
+    static let riprendi = "play.circle"
+    static let prezzo = "eurosign.circle"
+    static let rimborso = "arrow.down.left.circle"
+    static let pagina = "safari"
+
+    static let ricevuta = "camera"
+    static let scansiona = "doc.viewfinder"
+    static let foto = "photo"
+
+    static let categorie = "square.grid.2x2"
+    static let tag = "tag"
+    static let metodi = "creditcard"
+    static let avvisi = "bell"
+    static let blocco = "faceid"
+    static let copie = "externaldrive"
+    static let attenzione = "exclamationmark.triangle"
+    static let lucchetto = "lock.fill"
+
+    static let tutti = [
+        riepilogo, abbonamenti, addebiti, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
+        modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, ricevuta, scansiona, foto,
+        categorie, tag, metodi, avvisi, blocco, copie, attenzione, lucchetto,
+    ]
+}

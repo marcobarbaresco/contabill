@@ -1,0 +1,251 @@
+import ContabillCore
+import SwiftUI
+
+// Le schermate da cui si sceglie il valore di un campo.
+
+/// Una riga che apre un elenco di valori e mostra quello scelto.
+struct RigaScelta<Valore: Hashable>: View {
+    private let etichetta: LocalizedStringKey
+    private let voci: [(valore: Valore, nome: String)]
+    private let vuoto: String
+    @Binding private var scelta: Valore
+
+    init(_ etichetta: LocalizedStringKey, _ voci: [(Valore, String)], _ scelta: Binding<Valore>, vuoto: String = "") {
+        self.etichetta = etichetta
+        self.voci = voci.map { (valore: $0.0, nome: $0.1) }
+        self.vuoto = vuoto
+        _scelta = scelta
+    }
+
+    /// Per i campi facoltativi con un elenco di soli valori veri.
+    init<Dentro>(_ etichetta: LocalizedStringKey, _ voci: [(Dentro, String)], _ scelta: Binding<Valore>, vuoto: String) where Valore == Dentro? {
+        self.init(etichetta, voci.map { (Optional($0.0), $0.1) }, scelta, vuoto: vuoto)
+    }
+
+    var body: some View {
+        NavigationLink {
+            ElencoDiValori(titolo: etichetta, voci: voci, scelta: $scelta)
+        } label: {
+            RigaValore(etichetta: etichetta, valore: voci.first { $0.valore == scelta }?.nome ?? vuoto)
+        }
+    }
+}
+
+private struct ElencoDiValori<Valore: Hashable>: View {
+    @Environment(\.dismiss) private var chiudi
+    let titolo: LocalizedStringKey
+    let voci: [(valore: Valore, nome: String)]
+    @Binding var scelta: Valore
+
+    var body: some View {
+        List {
+            Riquadro {
+                ForEach(voci, id: \.valore) { voce in
+                    RigaSpunta(nome: voce.nome, scelta: voce.valore == scelta) {
+                        scelta = voce.valore
+                        chiudi()
+                    }
+                }
+            }
+        }
+        .elencoContabill()
+        .navigationTitle(titolo)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Una voce da toccare, con la spunta se è quella scelta.
+struct RigaSpunta: View {
+    let nome: String
+    let scelta: Bool
+    let azione: () -> Void
+
+    var body: some View {
+        Button(action: azione) {
+            HStack {
+                Text(nome).foregroundStyle(.testo)
+                Spacer()
+                if scelta { Image(systemName: Simbolo.scelto).fontWeight(.semibold).foregroundStyle(Color.accentColor) }
+            }
+            .contentShape(.rect)
+        }
+        .accessibilityAddTraits(scelta ? .isSelected : [])
+    }
+}
+
+/// Un campo in fondo a un elenco per aggiungere una voce al volo.
+struct NuovaVoce: View {
+    let suggerimento: LocalizedStringKey
+    let aggiungi: (String) -> Void
+    @State private var testo = ""
+
+    var body: some View {
+        HStack {
+            TextField(suggerimento, text: $testo).submitLabel(.done).onSubmit(conferma)
+            Button("Aggiungi", action: conferma).buttonStyle(.tenue).disabled(testo.trimmingCharacters(in: .whitespaces).isEmpty)
+        }
+    }
+
+    private func conferma() {
+        let pulito = testo.trimmingCharacters(in: .whitespaces)
+        guard !pulito.isEmpty else { return }
+        aggiungi(pulito)
+        testo = ""
+    }
+}
+
+// MARK: - Servizio
+
+struct SceltaServizio: View {
+    @Environment(Modello.self) private var modello
+    @Environment(\.dismiss) private var chiudi
+    @State private var testo: String
+    @State private var cercando = true
+    let scegli: (String, ServizioNoto?) -> Void
+
+    init(testo: String, scegli: @escaping (String, ServizioNoto?) -> Void) {
+        _testo = State(initialValue: testo)
+        self.scegli = scegli
+    }
+
+    var body: some View {
+        let libro = modello.libro
+        let pulito = testo.trimmingCharacters(in: .whitespaces)
+        let miei = libro.servizi.filter { pulito.isEmpty || $0.nome.normalizzata.contains(pulito.normalizzata) }
+        let noti = pulito.isEmpty ? ServiziNoti.tutti : ServiziNoti.suggeriti(per: pulito, massimo: 20)
+        let giaMiei = Set(libro.servizi.map(\.nome.normalizzata))
+        let esatto = (miei.map(\.nome) + noti.map(\.nome)).contains { $0.normalizzata == pulito.normalizzata }
+
+        List {
+            if !pulito.isEmpty, !esatto {
+                Riquadro {
+                    Button("Usa «\(pulito)»", systemImage: Simbolo.aggiungi) { fine(pulito, nil) }.fontWeight(.semibold)
+                }
+            }
+            if !miei.isEmpty {
+                Riquadro(Text("I tuoi servizi")) {
+                    ForEach(miei) { servizio in
+                        riga(servizio.nome, libro.categoria(di: servizio.id)) { fine(servizio.nome, nil) }
+                    }
+                }
+            }
+            Riquadro(Text("Servizi noti")) {
+                ForEach(noti.filter { !giaMiei.contains($0.nome.normalizzata) }) { noto in
+                    riga(noto.nome, libro.dati.categorie[noto.categoria.id]) { fine(noto.nome, noto) }
+                }
+            }
+        }
+        .elencoContabill()
+        .searchable(text: $testo, isPresented: $cercando, prompt: "Nome del servizio")
+        .onSubmit(of: .search) { if !pulito.isEmpty { fine(pulito, ServiziNoti.chiamato(pulito)) } }
+        .navigationTitle("Servizio")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func riga(_ nome: String, _ categoria: Categoria?, _ azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
+            RigaServizio(nome: nome, tinta: categoria?.tinta, dettaglio: categoria?.nome ?? "") { EmptyView() }
+        }
+    }
+
+    private func fine(_ nome: String, _ noto: ServizioNoto?) {
+        scegli(nome, noto)
+        chiudi()
+    }
+}
+
+// MARK: - Frequenza
+
+struct SceltaFrequenza: View {
+    @Environment(\.dismiss) private var chiudi
+    @Binding var scelta: Frequenza
+
+    private static let comuni: [Frequenza] = [.settimanale, Frequenza(ogni: 4, .settimana), .mensile, .bimestrale, .trimestrale, .semestrale, .annuale]
+
+    var body: some View {
+        List {
+            Riquadro {
+                ForEach(Self.comuni, id: \.self) { frequenza in
+                    RigaSpunta(nome: frequenza.nome, scelta: frequenza == scelta) {
+                        scelta = frequenza
+                        chiudi()
+                    }
+                }
+            }
+            Riquadro(Text("Un’altra frequenza")) {
+                Stepper(value: Binding { scelta.ogni } set: { scelta = Frequenza(ogni: $0, scelta.unita) }, in: 1...60) {
+                    Text(scelta.nome).fontWeight(.semibold)
+                }
+                Picker("Unità", selection: Binding { scelta.unita } set: { scelta = Frequenza(ogni: scelta.ogni, $0) }) {
+                    Text("Giorni").tag(Frequenza.Unita.giorno)
+                    Text("Settimane").tag(Frequenza.Unita.settimana)
+                    Text("Mesi").tag(Frequenza.Unita.mese)
+                    Text("Anni").tag(Frequenza.Unita.anno)
+                }
+                .pickerStyle(.segmented)
+            }
+        }
+        .elencoContabill()
+        .navigationTitle("Si rinnova")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+// MARK: - Metodo e tag
+
+struct SceltaMetodo: View {
+    @Environment(Modello.self) private var modello
+    @Environment(\.dismiss) private var chiudi
+    @Binding var scelta: UUID?
+
+    var body: some View {
+        List {
+            Riquadro {
+                RigaSpunta(nome: String(localized: "Non indicato"), scelta: scelta == nil) { scegli(nil) }
+                ForEach(modello.libro.metodi) { metodo in
+                    RigaSpunta(nome: metodo.nome, scelta: metodo.id == scelta) { scegli(metodo.id) }
+                }
+                NuovaVoce(suggerimento: "Nuovo metodo") { nome in
+                    let nuovo = MetodoPagamento(nome: nome)
+                    let fatto: Void? = modello.esegui { $0.metodi.metti(nuovo, il: $1.adesso) }
+                    if fatto != nil { scegli(nuovo.id) }
+                }
+            } piede: {
+                Text("Per esempio il nome della banca o le ultime cifre della carta. Non serve il numero intero.")
+            }
+        }
+        .elencoContabill()
+        .navigationTitle("Pagato con")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func scegli(_ id: UUID?) {
+        scelta = id
+        chiudi()
+    }
+}
+
+struct SceltaTag: View {
+    @Environment(Modello.self) private var modello
+    @Binding var scelti: Set<UUID>
+
+    var body: some View {
+        List {
+            Riquadro {
+                ForEach(modello.libro.tag) { tag in
+                    RigaSpunta(nome: tag.nome, scelta: scelti.contains(tag.id)) {
+                        if !scelti.insert(tag.id).inserted { scelti.remove(tag.id) }
+                    }
+                }
+                NuovaVoce(suggerimento: "Nuovo tag") { nome in
+                    if let id = modello.esegui({ $0.tag(chiamato: nome, $1) }) ?? nil { scelti.insert(id) }
+                }
+            } piede: {
+                Text("I tag dicono perché o per chi paghi: lavoro, famiglia, da rivedere.")
+            }
+        }
+        .elencoContabill()
+        .navigationTitle("Tag")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
