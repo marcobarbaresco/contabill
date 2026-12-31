@@ -38,7 +38,7 @@ struct AnnoInCifre: View {
 
             if previsione.tutto > .zero {
                 Button { navigazione.mostraAddebiti(Filtro(.prossimi(12))) } label: {
-                    HStack {
+                    HStack(spacing: 12) {
                         RigaValore(etichetta: "Prossimi 12 mesi", valore: previsione.tutto.testo, colore: .dato)
                         Freccia()
                     }

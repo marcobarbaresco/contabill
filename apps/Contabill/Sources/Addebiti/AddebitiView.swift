@@ -241,14 +241,16 @@ private struct SceltaDate: View {
 struct RigaVoce: View {
     @Environment(Modello.self) private var modello
     @Environment(Navigazione.self) private var navigazione
+    @Environment(\.dynamicTypeSize) private var grandezza
     let voce: Voce
     let libro: Libro
     var inModifica = false
 
     var body: some View {
         let nome = libro.dati.servizi[voce.servizio]?.nome ?? ""
+        let disposizione = grandezza.isAccessibilitySize ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6)) : AnyLayout(HStackLayout(spacing: 12))
         RigaServizio(nome: nome, tinta: libro.categoria(di: voce.servizio)?.tinta, dettaglio: dettaglio, spento: voce.stato == .previsto) {
-            HStack(spacing: 12) {
+            disposizione {
                 if voce.stato == .daConfermare, !inModifica {
                     Button("Conferma") { withAnimation { modello.esegui { $0.conferma([voce.id], $1) } } }
                         .buttonStyle(.tenue)
