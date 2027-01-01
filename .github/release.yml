@@ -1,0 +1,12 @@
+# Come GitHub raggruppa le novità quando si crea una release. I titoli restano in
+# italiano, perché le leggono gli amici.
+changelog:
+  exclude:
+    labels: [docs, chore]
+  categories:
+    - title: Novità
+      labels: [feature]
+    - title: Migliorie
+      labels: [improvement]
+    - title: Correzioni
+      labels: [fix]

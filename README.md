@@ -8,7 +8,7 @@ totali. Swift e SwiftUI, iOS 27.
 - Avvisa prima dei rinnovi, dei termini per disdire e della fine delle prove.
 - I dati restano sul telefono e si esportano in Excel, CSV o in una copia completa.
 
-Le schermate, con dati inventati, stanno nel ramo
+Le schermate, con dati inventati, stanno nel branch
 [`schermate`](https://github.com/marcobarbaresco/contabill/tree/schermate). Regole di
 lavoro, struttura e procedura di firma sono in [CLAUDE.md](CLAUDE.md).
 

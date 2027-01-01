@@ -1,0 +1,39 @@
+name: labels
+
+# Mette sulla pull request la label del tipo di modifica, letta dall'inizio del
+# nome del branch. Le regole sono in CLAUDE.md, «Branch e pull request».
+# Parte solo all'apertura: una label cambiata a mano resta com'è.
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  label:
+    # Da un fork il token è di sola lettura.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Label dal nome del branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          # Il nome del branch lo sceglie chi apre la pull request: mai dentro lo script.
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          case "$BRANCH" in
+            feat/*)    label=feature ;;
+            fix/*)     label=fix ;;
+            improve/*) label=improvement ;;
+            docs/*)    label=docs ;;
+            chore/*)   label=chore ;;
+            *) echo "::error::Il branch deve cominciare con feat/, fix/, improve/, docs/ o chore/"; exit 1 ;;
+          esac
+          gh api "repos/$REPO/issues/$PR_NUMBER/labels" -f "labels[]=$label" --silent
+          echo "Label: $label"
