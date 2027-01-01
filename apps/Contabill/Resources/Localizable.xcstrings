@@ -1296,6 +1296,17 @@
         }
       }
     },
+    "Cambia servizio" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change service"
+          }
+        }
+      }
+    },
     "Carta" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2866,17 +2877,6 @@
         }
       }
     },
-    "Nessuna" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "None"
-          }
-        }
-      }
-    },
     "Nessuno" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4062,13 +4062,13 @@
         }
       }
     },
-    "Scegli" : {
+    "Scegli il servizio" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose"
+            "value" : "Choose the service"
           }
         }
       }

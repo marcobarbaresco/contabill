@@ -24,6 +24,7 @@ struct ModuloView: View {
     @State private var chiediElimina = false
     @State private var scansiona = false
     @State private var scegliFoto = false
+    @State private var scegliServizio = false
     @State private var foto: PhotosPickerItem?
     @FocusState private var fuoco: Fuoco?
 
@@ -63,6 +64,7 @@ struct ModuloView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { barra }
             .scrollDismissesKeyboard(.interactively)
+            .navigationDestination(isPresented: $scegliServizio) { sceltaServizio }
             #if DEBUG
             .navigationDestination(isPresented: .constant(Esempio.schermata == "avvisami")) { sceltaAvviso }
             #endif
@@ -269,30 +271,40 @@ struct ModuloView: View {
 
     // MARK: Servizio
 
+    /// Che cosa si sta aggiungendo: prende il colore della categoria e si riempie
+    /// mentre si scrive.
     private var sezioneServizio: some View {
-        let libro = modello.libro
-        return Riquadro {
-            if modifica == nil {
-                NavigationLink {
-                    SceltaServizio(testo: bozza.modulo.nome) { nome, noto in
-                        aMano.insert(.nome)
-                        compila(nome: nome, noto: noto)
-                    }
-                } label: {
-                    RigaValore(etichetta: "Servizio", valore: bozza.modulo.nome.isEmpty ? String(localized: "Scegli") : bozza.modulo.nome,
-                               colore: bozza.modulo.nome.isEmpty ? .accentColor : .testo)
-                }
-            } else {
-                LabeledContent {
-                    TextField("Nome", text: campo(\.modulo.nome, .nome)).fontWeight(.semibold).multilineTextAlignment(.trailing)
-                } label: {
-                    Text("Servizio").foregroundStyle(.testoSecondario)
-                }
+        let libro = modello.libro, categoria = libro.dati.categorie[bozza.modulo.categoria]
+        return Section {
+            TestataModulo(nome: campo(\.modulo.nome, .nome), modificabile: modifica != nil, categoria: campo(\.modulo.categoria, .categoria),
+                          categorie: libro.categorie, tinta: categoria?.tinta ?? .ardesia, cifre: cifre) { scegliServizio = true }
+        } footer: {
+            if modifica == nil, giaAttivo {
+                Text("Hai già un abbonamento attivo a questo servizio: ne aggiungi un secondo.").font(.subheadline).foregroundStyle(.scadenza)
             }
-            RigaScelta("Categoria", libro.categorie.map { ($0.id, $0.nome) }, campo(\.modulo.categoria, .categoria), vuoto: String(localized: "Nessuna"))
-        } piede: {
-            if modifica == nil, giaAttivo { Text("Hai già un abbonamento attivo a questo servizio: ne aggiungi un secondo.").foregroundStyle(.scadenza) }
         }
+    }
+
+    private var sceltaServizio: some View {
+        SceltaServizio(testo: bozza.modulo.nome) { nome, noto in
+            aMano.insert(.nome)
+            compila(nome: nome, noto: noto)
+        }
+    }
+
+    /// Prezzo, peso nel tempo e primo addebito. Senza un prezzo non c'è nulla da dire.
+    private var cifre: [Cifra] {
+        let modulo = bozza.completa
+        guard let costo = modulo.costo, costo.euro > .zero else { return [] }
+        var cifre = [Cifra(verbatim: modulo.frequenza.dopoIlPrezzo.conIniziale, costo.euro.testo)]
+        // Chi paga una volta l'anno vuole sapere quanto pesa al mese, gli altri quanto fa in un anno.
+        if modulo.frequenza == .annuale {
+            if let mensile = modulo.costoMensile { cifre.append(Cifra("In media al mese", mensile.testo)) }
+        } else if let annuo = modulo.costoAnnuo {
+            cifre.append(Cifra("In un anno", annuo.testo))
+        }
+        cifre.append(Cifra("Primo addebito", modulo.primoAddebito.corta(oggi: modello.libro.oggi)))
+        return cifre
     }
 
     /// Vero se il servizio ha già un abbonamento non terminato.
@@ -306,32 +318,34 @@ struct ModuloView: View {
 
     // MARK: Prezzo e date
 
+    /// Un colore per gruppo di campi: uno per riga non direbbe più nulla.
+    private let costi = Tinta.blu, pagamento = Tinta.petrolio, scadenze = Tinta.ambra
+
     private var sezionePrezzo: some View {
         Riquadro {
-            CampoPrezzo(prezzo: campo(\.prezzo, .prezzo), valuta: campo(\.valuta, .prezzo))
+            CampoPrezzo(prezzo: campo(\.prezzo, .prezzo), valuta: campo(\.valuta, .prezzo), bollo: Bollo(Simbolo.importo, costi))
                 .focused($fuoco, equals: .prezzo)
             if bozza.valuta != "EUR" {
                 LabeledContent {
                     TextField("0,00 €", text: $bozza.inEuro).keyboardType(.decimalPad).fontWeight(.semibold).multilineTextAlignment(.trailing)
                         .focused($fuoco, equals: .inEuro)
                 } label: {
-                    Text("Addebito in euro").foregroundStyle(.testoSecondario)
+                    EtichettaCampo("Addebito in euro", Bollo(Simbolo.importo, costi))
                 }
             }
             NavigationLink {
                 SceltaFrequenza(scelta: campo(\.modulo.frequenza, .frequenza))
             } label: {
-                RigaValore(etichetta: "Si rinnova", valore: bozza.modulo.frequenza.nome)
+                RigaValore(etichetta: "Si rinnova", valore: bozza.modulo.frequenza.nome, bollo: Bollo(Simbolo.abbonamenti, costi))
             }
-            if let costoMedio { RigaValore(etichetta: costoMedio.etichetta, valore: costoMedio.importo.testo, colore: .dato) }
             DatePicker(selection: campo(\.modulo.inizio, .inizio).comeData, displayedComponents: .date) {
-                Text("Dal").foregroundStyle(.testoSecondario)
+                EtichettaCampo("Dal", Bollo(Simbolo.calendario, costi))
             }
             Toggle(isOn: Binding { bozza.modulo.fineProva != nil } set: { attiva in
                 aMano.insert(.prova)
                 bozza.modulo.fineProva = attiva ? bozza.modulo.inizio.aggiungendo(mesi: 1) : nil
             }) {
-                Text("Prova gratuita").foregroundStyle(.testoSecondario)
+                EtichettaCampo("Prova gratuita", Bollo(Simbolo.prova, costi))
             }
             if let fineProva = bozza.modulo.fineProva {
                 let scelta = Binding { fineProva } set: { nuova in
@@ -339,19 +353,12 @@ struct ModuloView: View {
                     bozza.modulo.fineProva = nuova
                 }
                 DatePicker(selection: scelta.comeData, in: bozza.modulo.inizio.istante()..., displayedComponents: .date) {
-                    Text("Primo addebito").foregroundStyle(.testoSecondario)
+                    EtichettaCampo("Primo addebito", Bollo(Simbolo.primoAddebito, costi))
                 }
             }
         } piede: {
             if let conseguenze { Text(conseguenze) }
         }
-    }
-
-    /// Quanto costa in un anno o, per chi paga una volta l'anno, quanto pesa al mese.
-    private var costoMedio: (etichetta: LocalizedStringKey, importo: Euro)? {
-        let modulo = bozza.completa
-        guard (modulo.costo?.euro ?? .zero) > .zero else { return nil }
-        return modulo.frequenza == .annuale ? modulo.costoMensile.map { ("In media al mese", $0) } : modulo.costoAnnuo.map { ("In un anno", $0) }
     }
 
     /// Cosa succederà salvando un abbonamento nuovo.
@@ -364,7 +371,7 @@ struct ModuloView: View {
         return String(localized: "Ricostruisco \(passati) addebiti passati, da confermare.")
     }
 
-    // MARK: Pagamento, avvisi e tag
+    // MARK: Pagamento, tag e note
 
     private var sezioneExtra: some View {
         let libro = modello.libro
@@ -372,13 +379,16 @@ struct ModuloView: View {
             NavigationLink {
                 SceltaMetodo(scelta: campo(\.modulo.metodo, .metodo))
             } label: {
-                RigaMetodo(metodo: bozza.modulo.metodo, libro: libro)
+                RigaMetodo(metodo: bozza.modulo.metodo, libro: libro, tinta: pagamento)
             }
-            NavigationLink { sceltaAvviso } label: { RigaValore(etichetta: "Avvisami", valore: anticipoScritto(bozza.modulo.avviso)) }
             NavigationLink {
                 SceltaTag(scelti: campo(\.modulo.tag, .tag))
             } label: {
-                RigaTag(nomi: libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome))
+                RigaTag(nomi: libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome), bollo: Bollo(Simbolo.tag, pagamento))
+            }
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Bollo(Simbolo.note, pagamento).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+                TextField("Note", text: $bozza.modulo.note, axis: .vertical).lineLimit(1...6).focused($fuoco, equals: .note)
             }
         }
     }
@@ -396,17 +406,20 @@ struct ModuloView: View {
         }
     }
 
-    // MARK: Disdetta
+    // MARK: Avvisi e disdetta
 
     private var sezioneDisdetta: some View {
         Riquadro {
+            NavigationLink { sceltaAvviso } label: {
+                RigaValore(etichetta: "Avvisami", valore: anticipoScritto(bozza.modulo.avviso), bollo: Bollo(Simbolo.avvisi, scadenze))
+            }
             NavigationLink {
                 SceltaDurata(titolo: "Preavviso", comuni: [nil, .settimane(1), .settimane(2), .mesi(1), .mesi(2), .mesi(3)], unita: [.giorno, .settimana, .mese],
                              scritta: { $0?.testo ?? String(localized: "Nessuno") }, scelta: $bozza.modulo.preavviso) { _ in
                     String(localized: "Quanto prima del rinnovo il contratto ti chiede di disdire.")
                 }
             } label: {
-                RigaValore(etichetta: "Preavviso", valore: bozza.modulo.preavviso?.testo ?? String(localized: "Nessuno"))
+                RigaValore(etichetta: "Preavviso", valore: bozza.modulo.preavviso?.testo ?? String(localized: "Nessuno"), bollo: Bollo(Simbolo.preavviso, scadenze))
             }
             NavigationLink {
                 SceltaDurata(titolo: "Impegno minimo", comuni: [nil, .mesi(6), .mesi(12), .mesi(18), .mesi(24), .mesi(36)], unita: [.mese],
@@ -415,19 +428,18 @@ struct ModuloView: View {
                     String(localized: "Per quanto tempo il contratto ti lega, anche se paghi ogni mese.")
                 }
             } label: {
-                RigaValore(etichetta: "Impegno minimo", valore: impegnoScritto(bozza.modulo.impegno))
+                RigaValore(etichetta: "Impegno minimo", valore: impegnoScritto(bozza.modulo.impegno), bollo: Bollo(Simbolo.impegno, scadenze))
             }
             if bozza.modulo.impegno != nil {
-                Toggle(isOn: $bozza.modulo.impegnoSiRinnova) { Text("L’impegno si rinnova").foregroundStyle(.testoSecondario) }
+                Toggle(isOn: $bozza.modulo.impegnoSiRinnova) { EtichettaCampo("L’impegno si rinnova", Bollo(Simbolo.abbonamenti, scadenze)) }
             }
             LabeledContent {
                 TextField("https://", text: campo(\.modulo.paginaDisdetta, .pagina))
                     .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                     .fontWeight(.semibold).multilineTextAlignment(.trailing).focused($fuoco, equals: .pagina)
             } label: {
-                Text("Pagina per disdire").foregroundStyle(.testoSecondario)
+                EtichettaCampo("Pagina per disdire", Bollo(Simbolo.pagina, scadenze))
             }
-            TextField("Note", text: $bozza.modulo.note, axis: .vertical).lineLimit(1...6).focused($fuoco, equals: .note)
         } piede: {
             Text("Preavviso e impegno servono a calcolare entro quando disdire.")
         }
@@ -455,10 +467,98 @@ struct ModuloView: View {
     }
 }
 
+/// La testata della scheda, nel colore della categoria. Finché non c'è un servizio
+/// invita a sceglierlo.
+private struct TestataModulo: View {
+    @Binding var nome: String
+    /// Un servizio già salvato si rinomina qui, uno nuovo si sceglie dall'elenco.
+    let modificabile: Bool
+    @Binding var categoria: UUID?
+    let categorie: [Categoria]
+    let tinta: Tinta
+    let cifre: [Cifra]
+    let scegli: () -> Void
+
+    private var vuota: Bool { nome.isEmpty && !modificabile }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 14) {
+                tessera
+                VStack(alignment: .leading, spacing: 4) {
+                    titolo
+                    if !vuota { menuCategoria }
+                }
+            }
+            if !vuota, !cifre.isEmpty { Cifre(cifre, colore: tinta.testo, etichette: tinta.testo.opacity(0.8)) }
+        }
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .listRowBackground(vuota ? Color.superficieFoglio : tinta.fondo)
+    }
+
+    /// Le iniziali a colori invertiti, per staccarsi dal fondo.
+    private var tessera: some View {
+        Group {
+            if vuota {
+                Image(systemName: Simbolo.aggiungi).font(.title2.weight(.semibold)).foregroundStyle(Color.accentColor)
+                    .frame(width: 50, height: 50)
+                    .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 14, style: .continuous))
+            } else {
+                Tessera(nome, tinta, lato: 50, invertita: true)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private var titolo: some View {
+        if modificabile {
+            TextField("Nome", text: $nome, prompt: Text("Nome").foregroundStyle(tinta.testo.opacity(0.6)))
+                .font(.title2.bold()).foregroundStyle(tinta.testo).tint(tinta.testo).submitLabel(.done)
+        } else {
+            Button(action: scegli) {
+                HStack {
+                    if vuota { Text("Scegli il servizio") } else { Text(nome) }
+                    Spacer(minLength: 8)
+                    Image(systemName: Simbolo.destra).font(.footnote.weight(.bold)).accessibilityHidden(true)
+                }
+                .font(.title2.bold())
+                .foregroundStyle(vuota ? Color.accentColor : tinta.testo)
+                .multilineTextAlignment(.leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(Text("Cambia servizio"))
+        }
+    }
+
+    private var menuCategoria: some View {
+        Menu {
+            Picker("Categoria", selection: $categoria) {
+                ForEach(categorie) { Text($0.nome).tag(UUID?.some($0.id)) }
+            }
+        } label: {
+            HStack(spacing: 5) {
+                Text(scelta ?? String(localized: "Categoria"))
+                Image(systemName: Simbolo.scegli).font(.caption2.weight(.bold)).accessibilityHidden(true)
+            }
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(tinta.testo)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Categoria"))
+        .accessibilityValue(Text(scelta ?? ""))
+    }
+
+    private var scelta: String? { categorie.first { $0.id == categoria }?.nome }
+}
+
 /// Il prezzo con la sua valuta, scelta da un piccolo menu.
 struct CampoPrezzo: View {
     @Binding var prezzo: String
     @Binding var valuta: String
+    var bollo: Bollo?
 
     var body: some View {
         LabeledContent {
@@ -474,7 +574,7 @@ struct CampoPrezzo: View {
                 .accessibilityLabel(Text("Valuta"))
             }
         } label: {
-            Text("Prezzo").foregroundStyle(.testoSecondario)
+            EtichettaCampo("Prezzo", bollo)
         }
     }
 }

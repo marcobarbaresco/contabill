@@ -81,6 +81,8 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
 - Componenti di sistema ovunque possibile: adottano Liquid Glass da soli. Vetro
   su navigazione e comandi, mai sui contenuti, mai vetro su vetro.
 - Colori e simboli solo da `Stile/Colori.swift` e `Stile/Simboli.swift`.
+- Nei moduli i simboli hanno un colore per gruppo (`Bollo`): blu i costi, petrolio pagamento
+  e tag, ambra avvisi e disdetta. La testata prende la tinta della categoria.
 - Testi in italiano nel codice, inglese in `Localizable.xcstrings`. Con un numero
   servono singolare e plurale in entrambe le lingue. La CI segnala quelli mancanti.
 - Testo dinamico, VoiceOver, trasparenza e movimento ridotti vanno rispettati.
