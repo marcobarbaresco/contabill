@@ -68,7 +68,7 @@ private struct Pila<Contenuto: View>: View {
         NavigationStack(path: navigazione.percorso(sezione)) {
             contenuto.navigationDestination(for: Destinazione.self) { destinazione in
                 switch destinazione {
-                case .servizio(let id, let riga): ServizioView(id: id).siApre(da: riga.map(AnyHashable.init))
+                case .servizio(let id, let riga): ServizioView(id: id).siApre(da: riga.map { AnyHashable($0) })
                 case .prezzi(let id): StoricoPrezziView(id: id)
                 case .metodo(let id): AbbonamentiDelMetodo(id: id)
                 case .daConfermare: DaConfermareView()
@@ -91,7 +91,7 @@ private struct PannelloView: View {
     var body: some View {
         Group {
             switch pannello {
-            case .nuovo(let frase, let sezione): ModuloView(frase: frase).siApre(da: sezione.map(AnyHashable.init))
+            case .nuovo(let frase, let sezione): ModuloView(frase: frase).siApre(da: sezione.map { AnyHashable($0) })
             case .modifica(let id): ModuloView(modifica: id)
             case .disdetta(let id): DisdettaView(id: id)
             case .pausa(let id): PausaView(id: id)

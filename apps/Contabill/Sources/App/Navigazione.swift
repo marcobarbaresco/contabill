@@ -2,7 +2,7 @@ import ContabillCore
 import Observation
 import SwiftUI
 
-enum Sezione: Hashable, CaseIterable {
+nonisolated enum Sezione: Hashable, CaseIterable {
     case riepilogo, abbonamenti, addebiti, cerca
 }
 
@@ -17,8 +17,8 @@ enum Destinazione: Hashable {
 
 /// Una riga da cui si apre un servizio. Lo stesso servizio può stare in più elenchi, e
 /// più volte nello stesso: per l'animazione serve sapere quale riga è stata toccata.
-struct Riga: Hashable {
-    enum Elenco { case rinnovi, abbonamenti, ricerca, calendario, metodo }
+nonisolated struct Riga: Hashable {
+    nonisolated enum Elenco { case rinnovi, abbonamenti, ricerca, calendario, metodo }
 
     let elenco: Elenco
     let voce: AnyHashable
