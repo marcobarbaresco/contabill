@@ -21,7 +21,8 @@ private struct ElencoContabill: ViewModifier {
             .listStyle(.insetGrouped)
             .listSectionSpacing(18)
             .scrollContentBackground(.hidden)
-            .background(inFoglio ? Color.sfondoFoglio : .sfondo)
+            // Anche sotto la tastiera, altrimenti intorno a «Fine» si vede il fondo di sistema.
+            .background { (inFoglio ? Color.sfondoFoglio : .sfondo).ignoresSafeArea() }
             .foregroundStyle(.testo)
             .contentMargins(.top, 8, for: .scrollContent)
     }
