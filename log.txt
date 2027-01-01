@@ -1,0 +1,14 @@
+__preview.dylib
+AppIcon60x60@2x.png
+AppIcon76x76@2x~ipad.png
+Assets.car
+Contabill
+Contabill.debug.dylib
+en.lproj
+Info.plist
+it.lproj
+Metadata.appintents
+PkgInfo
+PlugIns
+PrivacyInfo.xcprivacy
+      47
