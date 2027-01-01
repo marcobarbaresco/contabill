@@ -74,7 +74,7 @@ extension MetodoPagamento {
 }
 
 extension MetodoPagamento.Tipo {
-    var simbolo: String {
+    nonisolated var simbolo: String {
         switch self {
         case .carta: Simbolo.metodi
         case .conto: Simbolo.conto
