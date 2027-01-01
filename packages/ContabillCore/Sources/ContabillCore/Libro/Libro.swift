@@ -141,11 +141,15 @@ public struct Libro: Sendable {
 
     /// La spesa media mensile degli abbonamenti attivi: un annuale conta per un
     /// dodicesimo. Prove, pause e disdette restano fuori.
-    public func costoMensile(di quali: some Sequence<Abbonamento>) -> Euro {
-        let inUnAnno = quali.reduce(Decimal(0)) { somma, abbonamento in
+    public func costoMensile(di quali: some Sequence<Abbonamento>) -> Euro { Euro((inUnAnno(quali) / 12).arrotondato) }
+
+    /// La stessa spesa su dodici mesi, ai prezzi di oggi.
+    public func costoAnnuo(di quali: some Sequence<Abbonamento>) -> Euro { Euro(inUnAnno(quali).arrotondato) }
+
+    private func inUnAnno(_ quali: some Sequence<Abbonamento>) -> Decimal {
+        quali.reduce(Decimal(0)) { somma, abbonamento in
             guard abbonamento.stato(oggi: oggi) == .attivo, let costo = costoAttuale(di: abbonamento) else { return somma }
             return somma + Decimal(costo.euro.centesimi) * abbonamento.frequenza.volteAllAnno
         }
-        return Euro((inUnAnno / 12).arrotondato)
     }
 }

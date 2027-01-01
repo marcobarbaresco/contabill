@@ -69,9 +69,13 @@ private struct SchedaMese: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(mese.mese.nome(oggi: libro.oggi)).font(.headline)
                     CifraGrande(testo: mese.totale.tutto.testo)
-                    Text(sommario(mese)).font(.subheadline).foregroundStyle(.schedaTesto)
+                    if let sommario = sommario(mese) { Text(sommario).font(.subheadline).foregroundStyle(.schedaTesto) }
                 }
                 .accessibilityElement(children: .combine)
+                if sommario(mese) == nil {
+                    Cifre([Cifra("Già addebitati", mese.totale.addebitato.testo), Cifra("Entro \(mese.mese.ultimo.soloGiorno)", mese.totale.previsto.testo)],
+                          colore: .white, etichette: .schedaTesto)
+                }
                 StrisciaMese(riepilogo: mese, libro: libro)
                 Legenda()
             }
@@ -81,13 +85,14 @@ private struct SchedaMese: View {
         }
     }
 
-    private func sommario(_ mese: RiepilogoMese) -> String {
+    /// Una frase, se c'è una cosa sola da dire. Altrimenti parlano le cifre.
+    private func sommario(_ mese: RiepilogoMese) -> String? {
         let fine = mese.mese.ultimo.soloGiorno
         let totale = mese.totale
         if totale.tutto == .zero && mese.giorni.isEmpty { return String(localized: "Nessun addebito questo mese") }
         if totale.previsto == .zero { return String(localized: "Tutto già addebitato") }
         if totale.addebitato == .zero { return String(localized: "Tutto in arrivo entro \(fine)") }
-        return String(localized: "\(totale.addebitato.testo) già addebitati, \(totale.previsto.testo) entro \(fine)")
+        return nil
     }
 }
 

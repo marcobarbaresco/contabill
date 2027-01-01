@@ -35,9 +35,9 @@ public struct ModuloAbbonamento: Hashable, Sendable {
     }
 
     /// Quanto costa in un anno, a questo prezzo.
-    public var costoAnnuo: Euro? {
-        costo.map { Euro((Decimal($0.euro.centesimi) * frequenza.volteAllAnno).arrotondato) }
-    }
+    public var costoAnnuo: Euro? { costo?.inUnAnno(frequenza) }
+    /// Quanto pesa in media ogni mese.
+    public var costoMensile: Euro? { costo?.inUnMese(frequenza) }
 
     /// Il giorno del primo addebito.
     public var primoAddebito: DataCivile { fineProva ?? inizio }
@@ -264,6 +264,11 @@ extension Dati {
         eliminaAddebiti(addebiti.righe.filter { $0.servizio == id }.map(\.id), quando)
         servizi.elimina(id, il: quando.adesso)
     }
+}
+
+extension Costo {
+    func inUnAnno(_ frequenza: Frequenza) -> Euro { Euro((Decimal(euro.centesimi) * frequenza.volteAllAnno).arrotondato) }
+    func inUnMese(_ frequenza: Frequenza) -> Euro { Euro((Decimal(euro.centesimi) * frequenza.volteAllAnno / 12).arrotondato) }
 }
 
 extension Abbonamento {

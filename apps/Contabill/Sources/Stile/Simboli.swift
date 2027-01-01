@@ -1,3 +1,5 @@
+import ContabillCore
+
 /// I simboli di sistema usati dall'app, tutti qui: un nome sbagliato non dà
 /// errori, lascia solo un buco. Lo script delle schermate controlla l'elenco.
 nonisolated enum Simbolo {
@@ -37,6 +39,10 @@ nonisolated enum Simbolo {
     static let categorie = "square.grid.2x2"
     static let tag = "tag"
     static let metodi = "creditcard"
+    static let conto = "building.columns"
+    static let borsellino = "wallet.bifold"
+    static let telefono = "iphone"
+    static let altroMetodo = "banknote"
     static let avvisi = "bell"
     static let blocco = "faceid"
     static let copie = "externaldrive"
@@ -46,6 +52,19 @@ nonisolated enum Simbolo {
     static let tutti = [
         riepilogo, abbonamenti, addebiti, cerca, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
         modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, ricevuta, scansiona, foto,
-        categorie, tag, metodi, avvisi, blocco, copie, attenzione, lucchetto,
+        categorie, tag, metodi, conto, borsellino, telefono, altroMetodo, avvisi, blocco, copie, attenzione, lucchetto,
     ]
+}
+
+extension MetodoPagamento {
+    /// Chi lascia il tipo di partenza ottiene comunque il simbolo giusto, se il nome lo dice.
+    var simbolo: String {
+        switch tipo == .carta ? Tipo(dalNome: nome) : tipo {
+        case .carta: Simbolo.metodi
+        case .conto: Simbolo.conto
+        case .paypal: Simbolo.borsellino
+        case .apple: Simbolo.telefono
+        case .altro: Simbolo.altroMetodo
+        }
+    }
 }

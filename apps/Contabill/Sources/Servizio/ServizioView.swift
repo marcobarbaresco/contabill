@@ -21,8 +21,8 @@ struct ServizioView: View {
         let libro = modello.libro
         return List {
             testata(scheda)
+            if let principale = scheda.principale { condizioni(principale, scheda, libro) }
             speso(scheda)
-            if let principale = scheda.principale { condizioni(principale, scheda.termine, libro) }
             if scheda.prezzi.count > 1, let principale = scheda.principale { storicoPrezzi(scheda.prezzi, principale.id) }
             ultimiAddebiti(scheda)
             if !scheda.altri.isEmpty { altriPeriodi(scheda.altri) }
@@ -59,28 +59,30 @@ struct ServizioView: View {
                     Tessera(scheda.servizio.nome, scheda.categoria?.tinta, lato: 64)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(scheda.servizio.nome).font(.title.bold()).foregroundStyle(.testo)
-                        Text(sottotitolo(scheda)).font(.subheadline).foregroundStyle(.testoSecondario)
+                        if let categoria = scheda.categoria {
+                            HStack(spacing: 6) {
+                                Pallino(tinta: categoria.tinta)
+                                Text(categoria.nome).font(.subheadline).foregroundStyle(.testoSecondario)
+                            }
+                        }
+                        if let stato = stato(scheda) { Text(stato).font(.subheadline.weight(.semibold)).foregroundStyle(.scadenza) }
                     }
                 }
-                if !scheda.tag.isEmpty {
-                    AFlusso { ForEach(scheda.tag) { Pillola(testo: $0.nome) } }.foregroundStyle(.testo)
-                }
+                if !scheda.tag.isEmpty { AFlusso { ForEach(scheda.tag) { Pillola(testo: $0.nome) } } }
             }
         }
     }
 
-    private func sottotitolo(_ scheda: SchedaServizio) -> String {
-        let categoria = scheda.categoria?.nome
-        let stato: String? = switch scheda.principale?.stato {
-        case .attivo: scheda.dal.map { String(localized: "attivo da \($0.meseAnno)") }
-        case .inProva(let fino): String(localized: "in prova fino \(fino.conAl)")
-        case .inPausa(let fino?): String(localized: "in pausa, riprende \(fino.conArticolo)")
-        case .inPausa(nil): String(localized: "in pausa")
-        case .disdetto(let fino): String(localized: "disdetto, attivo fino \(fino.conAl)")
-        case .terminato(let il): String(localized: "terminato \(il.conArticolo)")
-        case nil: nil
+    /// Solo se non è semplicemente attivo.
+    private func stato(_ scheda: SchedaServizio) -> String? {
+        switch scheda.principale?.stato {
+        case .inProva(let fino): String(localized: "In prova fino \(fino.conAl)")
+        case .inPausa(let fino?): String(localized: "In pausa, riprende \(fino.conArticolo)")
+        case .inPausa(nil): String(localized: "In pausa")
+        case .disdetto(let fino): String(localized: "Disdetto, attivo fino \(fino.conAl)")
+        case .terminato(let il): String(localized: "Terminato \(il.conArticolo)")
+        case .attivo, nil: nil
         }
-        return [categoria, stato].compactMap(\.self).joined(separator: ", ").conIniziale
     }
 
     // MARK: Totale
@@ -113,24 +115,33 @@ struct ServizioView: View {
 
     // MARK: Condizioni
 
-    @ViewBuilder private func condizioni(_ voce: VoceAbbonamento, _ termine: TermineDisdetta?, _ libro: Libro) -> some View {
+    @ViewBuilder private func condizioni(_ voce: VoceAbbonamento, _ scheda: SchedaServizio, _ libro: Libro) -> some View {
         let oggi = libro.oggi
         Riquadro {
-            if let prossimo = voce.prossimo, let costo = voce.costo {
-                RigaValore(etichetta: "Prossimo rinnovo", valore: "\(prossimo.breve(oggi: oggi)), \(costo.euro.testo)")
-                if let originale = costo.originale { RigaValore(etichetta: "Prezzo originale", valore: originale.testo) }
-            } else if let costo = voce.costo {
-                RigaValore(etichetta: "Prezzo", valore: "\(costo.euro.testo) \(voce.abbonamento.frequenza.dopoIlPrezzo)")
-            }
-            if voce.abbonamento.frequenza != .mensile {
-                RigaValore(etichetta: "Si rinnova", valore: voce.abbonamento.frequenza.nome)
-            }
-            if let termine {
+            Cifre(prezzi(voce, scheda)).padding(.vertical, 6)
+            if let originale = voce.costo?.originale { RigaValore(etichetta: "Prezzo originale", valore: originale.testo) }
+            if let prossimo = voce.prossimo { RigaValore(etichetta: "Prossimo rinnovo", valore: prossimo.conAttesa(oggi: oggi)) }
+            if let termine = scheda.termine {
                 RigaValore(etichetta: "Disdici entro", valore: termine.entro.breve(oggi: oggi), colore: .scadenza)
             }
-            if let metodo = libro.nomeMetodo(voce.abbonamento.metodo) { RigaValore(etichetta: "Pagato con", valore: metodo) }
+            if voce.abbonamento.metodo != nil { RigaMetodo(metodo: voce.abbonamento.metodo, libro: libro) }
             RigaValore(etichetta: "Avviso", valore: anticipoScritto(voce.abbonamento.avviso))
         }
+    }
+
+    /// Quanto costa, quanto pesa nel tempo e da quando.
+    private func prezzi(_ voce: VoceAbbonamento, _ scheda: SchedaServizio) -> [Cifra] {
+        var cifre: [Cifra] = []
+        if let costo = voce.costo { cifre.append(Cifra(verbatim: voce.abbonamento.frequenza.dopoIlPrezzo.conIniziale, costo.euro.testo)) }
+        if voce.prossimo != nil {
+            if voce.abbonamento.frequenza == .annuale {
+                if let mensile = voce.costoMensile { cifre.append(Cifra("In media al mese", mensile.testo)) }
+            } else if let annuo = voce.costoAnnuo {
+                cifre.append(Cifra("In un anno", annuo.testo))
+            }
+        }
+        if let dal = scheda.dal { cifre.append(Cifra("Abbonato da", dal.meseAnno.conIniziale)) }
+        return cifre
     }
 
     // MARK: Prezzi

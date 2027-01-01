@@ -35,6 +35,9 @@ final class LibroTests: XCTestCase {
     func testCostoMensile() {
         let elenco = libro.abbonamenti()
         XCTAssertEqual(elenco.costoMensile, Euro(151_65))
+        XCTAssertEqual(elenco.costoAnnuo, Euro(1_819_74))
+        let assicurazione = elenco.piuAvanti.first { $0.servizio.nome == "Assicurazione auto" }!
+        XCTAssertEqual([assicurazione.costoAnnuo, assicurazione.costoMensile], [Euro(236_00), Euro(19_67)])
         XCTAssertEqual(elenco.attivi, 9)
         XCTAssertEqual(nomi(elenco.entro7Giorni), ["Telefono", "Fibra di casa", "Palestra", "Netflix"])
         XCTAssertEqual(nomi(elenco.piuAvanti),
@@ -297,5 +300,13 @@ final class AvvisiTests: XCTestCase {
         XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-06-03") { $0.avviso = nil }), [])
         // L'avviso per il 28 dicembre sarebbe stato ieri: si parte da gennaio.
         XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-06-28")).first?.data, "2027-01-28")
+    }
+}
+
+final class MetodiTests: XCTestCase {
+    func testTipoDalNome() {
+        let casi: [(String, MetodoPagamento.Tipo)] = [("PayPal", .paypal), ("Conto BancoProva", .conto), ("Addebito SEPA", .conto), ("Apple", .apple),
+                                                      ("Visa 1234", .carta), ("Sconto Oro", .carta), ("Contanti", .altro), ("", .carta)]
+        for (nome, tipo) in casi { XCTAssertEqual(MetodoPagamento.Tipo(dalNome: nome), tipo, nome) }
     }
 }

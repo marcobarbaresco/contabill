@@ -195,9 +195,10 @@ struct MetodiView: View {
                 Riquadro {
                     ForEach(libro.metodi) { metodo in
                         Button { aperto = metodo } label: {
-                            HStack {
+                            HStack(spacing: 12) {
+                                Image(systemName: metodo.simbolo).font(.title3).foregroundStyle(.dato).frame(width: 32).accessibilityHidden(true)
                                 VStack(alignment: .leading, spacing: 1) {
-                                    Text(metodo.nome).foregroundStyle(.testo)
+                                    Text(metodo.nome).fontWeight(.semibold).foregroundStyle(.testo)
                                     Text(dettaglio(metodo)).font(.subheadline).foregroundStyle(.testoSecondario)
                                 }
                                 Spacer()

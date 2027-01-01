@@ -74,6 +74,19 @@ public struct Tag: Riga {
 public struct MetodoPagamento: Riga {
     public enum Tipo: String, Codable, CaseIterable, Sendable {
         case carta, conto, paypal, apple, altro
+
+        /// Il tipo che si capisce dal nome. Senza indizi è una carta, il caso più comune.
+        public init(dalNome nome: String) {
+            // Parole intere: «sconto» non è un conto.
+            let testo = nome.normalizzata
+            let parole = Set(testo.split(whereSeparator: { !$0.isLetter }).map(String.init))
+            func una(_ indizi: Set<String>) -> Bool { !parole.isDisjoint(with: indizi) }
+            self = if testo.contains("paypal") || testo.contains("pay pal") { .paypal }
+                else if una(["apple", "itunes"]) || testo.contains("app store") { .apple }
+                else if una(["conto", "bonifico", "iban", "rid", "sepa"]) { .conto }
+                else if una(["contanti", "buono", "buoni"]) { .altro }
+                else { .carta }
+        }
     }
 
     public let id: UUID
