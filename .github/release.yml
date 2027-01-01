@@ -1,0 +1,11 @@
+# Come GitHub raggruppa le novità quando si crea una versione.
+changelog:
+  exclude:
+    labels: [documentazione, manutenzione]
+  categories:
+    - title: Novità
+      labels: [funzionalità]
+    - title: Migliorie
+      labels: [miglioria]
+    - title: Correzioni
+      labels: [correzione]

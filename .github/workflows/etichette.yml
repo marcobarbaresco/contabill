@@ -1,0 +1,39 @@
+name: etichette
+
+# Mette sulla pull request l'etichetta del tipo di modifica, letta dall'inizio
+# del nome del ramo. Le regole sono in CLAUDE.md, «Rami e pull request».
+# Parte solo all'apertura: un'etichetta cambiata a mano resta com'è.
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  etichetta:
+    # Da un fork il token è di sola lettura.
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Etichetta dal nome del ramo
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          NUMERO: ${{ github.event.pull_request.number }}
+          # Il nome del ramo lo sceglie chi apre la pull request: mai dentro lo script.
+          RAMO: ${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          case "$RAMO" in
+            feat/*)    tipo=funzionalità ;;
+            fix/*)     tipo=correzione ;;
+            improve/*) tipo=miglioria ;;
+            docs/*)    tipo=documentazione ;;
+            chore/*)   tipo=manutenzione ;;
+            *) echo "::error::Il ramo deve cominciare con feat/, fix/, improve/, docs/ o chore/"; exit 1 ;;
+          esac
+          gh api "repos/$REPO/issues/$NUMERO/labels" -f "labels[]=$tipo" --silent
+          echo "Etichetta: $tipo"

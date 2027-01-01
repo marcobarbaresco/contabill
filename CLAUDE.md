@@ -91,6 +91,7 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
 | `build-simulator.yml` | Pull request che toccano l'app, a mano | Compila senza firma, fotografa le schermate, controlla le traduzioni |
 | `testflight.yml` | Push su `main`, a mano, ogni due mesi | Firma e carica su TestFlight |
 | `rilancia-build.yml` | Dopo una build Mac non riuscita | La rilancia, fino a 10 volte, solo se mancava un Mac libero |
+| `etichette.yml` | Apertura di una pull request | Mette l'etichetta del tipo, letta dal nome del ramo |
 
 - Xcode 27.2 su runner `xcode-27`. Per cambiarlo: `XCODE_VERSION` nei due
   workflow Mac, `xcodeVersion` in `project.yml` e questa riga.
@@ -100,6 +101,48 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
   programmati dopo 60 giorni senza attività.
 - Capability: solo **App Groups**, su entrambi gli App ID. Se ne serve un'altra: prima si
   attiva su developer.apple.com, poi si aggiunge a `Contabill.entitlements`.
+
+## Rami e pull request
+
+Un solo ramo fisso, `main`, sempre pubblicabile. Ogni modifica ha un ramo breve, il cui
+nome comincia con il tipo:
+
+| Ramo | Etichetta | Per |
+| --- | --- | --- |
+| `feat/…` | funzionalità | Qualcosa di nuovo per chi usa l'app |
+| `fix/…` | correzione | Qualcosa che non funzionava |
+| `improve/…` | miglioria | Qualcosa che c'era già, fatto meglio |
+| `docs/…` | documentazione | Solo testi |
+| `chore/…` | manutenzione | CI, script, codice interno |
+
+- Una pull request ha un solo scopo. Un errore trovato lungo la strada va in un ramo suo.
+- Il titolo dice cosa cambia per chi usa l'app: diventa il commit su `main` (squash) e
+  una riga delle novità.
+- Resta in bozza finché manca qualcosa, anche da parte dell'utente.
+- Una funzionalità grande resta nel suo ramo finché non è utilizzabile.
+- Dopo il merge il ramo si cancella.
+
+## Versioni
+
+Merge, build e versione sono tre cose diverse:
+
+- **Build**: una per ogni merge che tocca l'app. Arriva solo all'utente, nel gruppo
+  interno di TestFlight.
+- **Versione**: un gruppo di novità per gli amici, nel gruppo esterno. Quando pubblicarla
+  lo decide l'utente. Una piccola novità da sola aspetta la successiva.
+
+Regole:
+
+- `MARKETING_VERSION` in `project.yml` sale **una volta per versione**, non a ogni
+  modifica. Se esiste già il tag `v` del numero attuale, quella versione è pubblicata: la
+  prima pull request che tocca l'app passa alla successiva (0.3.0, poi 0.4.0).
+- Alla pubblicazione l'utente aggiunge la build al gruppo esterno, e si crea il tag
+  (`v0.4.0`) sul suo commit, con le novità generate da `.github/release.yml`.
+- Un errore grave (dati persi, totali sbagliati, app bloccata) esce subito come 0.4.1: ramo
+  `fix/…` dal tag, `testflight.yml` lanciato a mano su quel ramo, poi la correzione va anche
+  su `main`. Un errore lieve esce con la versione successiva.
+- Le build scadono dopo 90 giorni: agli amici ne serve una nuova almeno ogni due mesi.
+- 1.0.0 è la prima versione sull'App Store, con il bundle ID definitivo.
 
 ## Metodo
 
