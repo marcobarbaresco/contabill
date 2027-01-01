@@ -165,7 +165,7 @@ struct ModuloView: View {
         } label: {
             // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
             HStack(spacing: 8) {
-                Image(systemName: Simbolo.ricevuta).font(.title3).accessibilityHidden(true)
+                Image(systemName: Simbolo.ricevuta).accessibilityHidden(true)
                 Text("Ricevuta")
             }
         }
