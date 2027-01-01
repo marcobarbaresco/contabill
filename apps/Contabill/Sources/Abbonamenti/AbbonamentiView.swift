@@ -101,9 +101,9 @@ struct AbbonamentiView: View {
             Text("Per nome").tag(Ordine.nome)
         }
         Section("Mostra solo") {
-            Menu("Categoria") { SceltaMultipla(libro.categorie.map { ($0.id, $0.nome) }, $filtro.categorie) }
-            if !libro.tag.isEmpty { Menu("Tag") { SceltaMultipla(libro.tag.map { ($0.id, $0.nome) }, $filtro.tag) } }
-            if !libro.metodi.isEmpty { Menu("Metodo di pagamento") { SceltaMultipla(libro.metodi.map { ($0.id, $0.nome) }, $filtro.metodi) } }
+            Menu("Categoria") { SceltaMultipla("Tutte le categorie", libro.categorie.map { ($0.id, $0.nome) }, $filtro.categorie) }
+            if !libro.tag.isEmpty { Menu("Tag") { SceltaMultipla("Tutti i tag", libro.tag.map { ($0.id, $0.nome) }, $filtro.tag) } }
+            if !libro.metodi.isEmpty { Menu("Metodo di pagamento") { SceltaMultipla("Tutti i metodi", libro.metodi.map { ($0.id, $0.nome) }, $filtro.metodi) } }
             if filtro.restringe { Button("Togli i filtri", systemImage: Simbolo.chiudi) { filtro = Filtro() } }
         }
         Section {
@@ -145,21 +145,28 @@ struct AbbonamentiView: View {
     }
 }
 
-/// Le voci di un menu in cui se ne possono scegliere più d'una.
-struct SceltaMultipla: View {
-    private let voci: [(id: UUID, nome: String)]
-    @Binding private var scelte: Set<UUID>
+/// Le voci di un menu in cui se ne possono scegliere più d'una. La prima toglie il filtro
+/// ed è scelta quando non ce n'è: con una spunta sempre presente i testi restano fermi,
+/// perché iOS le riserva lo spazio solo se almeno una voce ce l'ha.
+struct SceltaMultipla<Valore: Hashable>: View {
+    private let tutte: LocalizedStringKey
+    private let voci: [(id: Valore, nome: String)]
+    @Binding private var scelte: Set<Valore>
 
-    init(_ voci: [(UUID, String)], _ scelte: Binding<Set<UUID>>) {
+    init(_ tutte: LocalizedStringKey, _ voci: [(Valore, String)], _ scelte: Binding<Set<Valore>>) {
+        self.tutte = tutte
         self.voci = voci.map { (id: $0.0, nome: $0.1) }
         _scelte = scelte
     }
 
     var body: some View {
-        ForEach(voci, id: \.id) { voce in
-            Toggle(voce.nome, isOn: Binding { scelte.contains(voce.id) } set: { scelta in
-                if scelta { scelte.insert(voce.id) } else { scelte.remove(voce.id) }
-            })
+        Group {
+            Toggle(tutte, isOn: Binding { scelte.isEmpty } set: { _ in scelte = [] })
+            ForEach(voci, id: \.id) { voce in
+                Toggle(voce.nome, isOn: Binding { scelte.contains(voce.id) } set: { scelta in
+                    if scelta { scelte.insert(voce.id) } else { scelte.remove(voce.id) }
+                })
+            }
         }
         .menuActionDismissBehavior(.disabled)
     }

@@ -161,17 +161,12 @@ private struct BarraFiltri: View {
                 } label: {
                     PillolaFiltro(testo: filtro.periodo.nome, acceso: true)
                 }
-                filtro("Categoria", libro.categorie.map { ($0.id, $0.nome) }, $filtro.categorie)
-                if !libro.tag.isEmpty { filtro("Tag", libro.tag.map { ($0.id, $0.nome) }, $filtro.tag) }
-                if !libro.metodi.isEmpty { filtro("Metodo", libro.metodi.map { ($0.id, $0.nome) }, $filtro.metodi) }
-                filtro("Servizio", libro.servizi.map { ($0.id, $0.nome) }, $filtro.servizi)
+                filtro("Categoria", "Tutte le categorie", libro.categorie.map { ($0.id, $0.nome) }, $filtro.categorie)
+                if !libro.tag.isEmpty { filtro("Tag", "Tutti i tag", libro.tag.map { ($0.id, $0.nome) }, $filtro.tag) }
+                if !libro.metodi.isEmpty { filtro("Metodo", "Tutti i metodi", libro.metodi.map { ($0.id, $0.nome) }, $filtro.metodi) }
+                filtro("Servizio", "Tutti i servizi", libro.servizi.map { ($0.id, $0.nome) }, $filtro.servizi)
                 Menu {
-                    ForEach([Voce.Stato.confermato, .daConfermare, .previsto], id: \.self) { stato in
-                        Toggle(stato.nome.conIniziale, isOn: Binding { filtro.stati.contains(stato) } set: { scelto in
-                            if scelto { filtro.stati.insert(stato) } else { filtro.stati.remove(stato) }
-                        })
-                    }
-                    .menuActionDismissBehavior(.disabled)
+                    SceltaMultipla("Tutti gli stati", [Voce.Stato.confermato, .daConfermare, .previsto].map { ($0, $0.nome.conIniziale) }, $filtro.stati)
                 } label: {
                     PillolaFiltro(testo: filtro.stati.count == 1 ? filtro.stati.first!.nome.conIniziale : String(localized: "Stato"), acceso: !filtro.stati.isEmpty)
                 }
@@ -186,10 +181,10 @@ private struct BarraFiltri: View {
         .padding(.vertical, 6)
     }
 
-    private func filtro(_ nome: LocalizedStringResource, _ voci: [(UUID, String)], _ scelte: Binding<Set<UUID>>) -> some View {
+    private func filtro(_ nome: LocalizedStringResource, _ tutte: LocalizedStringKey, _ voci: [(UUID, String)], _ scelte: Binding<Set<UUID>>) -> some View {
         let nomi = voci.filter { scelte.wrappedValue.contains($0.0) }.map(\.1)
         return Menu {
-            SceltaMultipla(voci, scelte)
+            SceltaMultipla(tutte, voci, scelte)
         } label: {
             PillolaFiltro(testo: nomi.count > 1 ? "\(String(localized: nome)) (\(nomi.count))" : nomi.first ?? String(localized: nome), acceso: !nomi.isEmpty)
         }
