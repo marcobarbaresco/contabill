@@ -12,23 +12,15 @@ struct AnnoInCifre: View {
         let riepilogo = libro.anno(anno)
         let previsione = libro.previsione()
 
-        Riquadro(Text("Il tuo \(String(anno))")) {
+        Riquadro {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline) {
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
                         Text(riepilogo.totale.tutto.testo).font(.title.bold()).cifra(.dato)
-                        Spacer(minLength: 8)
-                        if libro.anni.count > 1 {
-                            Menu {
-                                Picker("Anno", selection: Binding { anno } set: { scelto = $0 }) {
-                                    ForEach(libro.anni, id: \.self) { Text(verbatim: String($0)).tag($0) }
-                                }
-                            } label: {
-                                Text("Altri anni").font(.subheadline.weight(.semibold)).foregroundStyle(Color.accentColor)
-                            }
-                        }
+                        Text(nota(riepilogo)).font(.subheadline).foregroundStyle(.testoSecondario)
                     }
-                    Text(nota(riepilogo)).font(.subheadline).foregroundStyle(.testoSecondario)
+                    Spacer(minLength: 0)
+                    sceltaAnno(anno).fixedSize()
                 }
                 GraficoAnno(riepilogo: riepilogo, oggi: libro.oggi) { mese in
                     navigazione.mostraAddebiti(Filtro(.date(mese.primo, mese.ultimo)))
@@ -45,6 +37,25 @@ struct AnnoInCifre: View {
                     .contentShape(.rect)
                 }
             }
+        }
+    }
+
+    /// L'anno mostrato, che è anche il pulsante per cambiarlo.
+    @ViewBuilder private func sceltaAnno(_ anno: Int) -> some View {
+        let testo = String(anno)
+        if libro.anni.count > 1 {
+            Menu {
+                Picker("Anno", selection: Binding { anno } set: { scelto = $0 }) {
+                    ForEach(libro.anni, id: \.self) { Text(verbatim: String($0)).tag($0) }
+                }
+            } label: {
+                PillolaFiltro(testo: testo, acceso: true)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(Text("Anno"))
+            .accessibilityValue(Text(verbatim: testo))
+        } else {
+            Text(verbatim: testo).font(.subheadline.weight(.semibold)).foregroundStyle(.testoSecondario)
         }
     }
 
