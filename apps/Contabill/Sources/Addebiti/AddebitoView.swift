@@ -103,6 +103,7 @@ struct AddebitoView: View {
                 }
             }
             .elencoContabill()
+            .tastieraChiudibile()
             .navigationTitle(libro.dati.servizi[servizio]?.nome ?? "")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { BarraPannello(conferma: daConfermare ? "Conferma" : "Salva", attivo: costo != nil, azione: salva) }
