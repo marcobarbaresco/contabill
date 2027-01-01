@@ -2,6 +2,7 @@ import ContabillArchivio
 import ContabillCore
 import Foundation
 import Observation
+import WidgetKit
 
 /// Lo stato dell'app: i dati, il giorno di oggi e le operazioni che li cambiano.
 ///
@@ -111,7 +112,7 @@ final class Modello {
         return esito != nil
     }
 
-    /// Dopo una modifica: riprogramma gli avvisi e aggiorna la ricerca del telefono.
+    /// Dopo una modifica: riprogramma gli avvisi e aggiorna i widget e la ricerca del telefono.
     /// Aspetta un istante, così a più modifiche di seguito corrisponde un solo giro.
     private func prosegui() {
         seguito?.cancel()
@@ -121,12 +122,19 @@ final class Modello {
         seguito = Task { [libro] in
             try? await Task.sleep(for: .seconds(1))
             guard !Task.isCancelled else { return }
+            Self.aggiornaWidget(libro)
             await Avvisi.programma(libro)
             guard !Task.isCancelled else { return }
             await Spotlight.aggiorna(libro)
         }
     }
 
-    /// Quando cambiano le impostazioni degli avvisi.
-    func riprogrammaAvvisi() { prosegui() }
+    /// Con il blocco attivo i widget non mostrano nulla: stanno anche sulla schermata di blocco.
+    private static func aggiornaWidget(_ libro: Libro) {
+        VetrinaCondivisa.scrivi(Blocco.condiviso.attivo ? nil : Vetrina(libro))
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// Quando cambiano le impostazioni degli avvisi o il blocco.
+    func aggiornaTelefono() { prosegui() }
 }

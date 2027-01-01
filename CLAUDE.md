@@ -8,7 +8,8 @@ GitHub Actions e si installa da TestFlight.
 - **La repo è pubblica.** Mai segreti, chiavi, Team ID, dati personali, estratti
   conto o abbonamenti reali, nemmeno negli esempi. I test usano dati inventati.
 - Nessun `.xcodeproj` nella repo: lo genera XcodeGen da `apps/Contabill/project.yml`.
-- Il bundle ID è scritto **solo** in `project.yml`. Quello attuale
+- Il bundle ID è scritto **solo** in `project.yml` (`CONTABILL_ID`): App ID del widget
+  (`.widgets`) e App Group (`group.`) lo ricavano da lì. Quello attuale
   (`com.marcobarbaresco.contabill-test`) è di prova, il definitivo sarà
   `com.marcobarbaresco.contabill`. Non aggiungere altre copie.
 - Firma solo in `testflight.yml`. Non caricare come artifact i log di firma.
@@ -20,6 +21,8 @@ GitHub Actions e si installa da TestFlight.
 | Percorso | Contenuto |
 | --- | --- |
 | `apps/Contabill/Sources/` | Interfaccia: una cartella per sezione, più `App`, `Stile`, `Rapida` (frase e ricevuta) e `Telefono` (avvisi, blocco, azioni) |
+| `apps/Contabill/Widget/` | L'estensione con i widget |
+| `apps/Contabill/Condivisi/` | L'aspetto dei widget e il file che l'app lascia loro |
 | `apps/Contabill/Resources/` | Colori, icona e testi |
 | `packages/ContabillCore/` | `ContabillCore`: la logica, solo Foundation. `ContabillArchivio`: l'archivio SQLite, con la libreria di sistema. Test su Linux |
 | `.github/` | Workflow e azione che sceglie Xcode e genera il progetto |
@@ -32,6 +35,8 @@ numero o una data sta in `ContabillCore` e ha un test.
   di `Dati` (`CasiDUso/`); totali, elenchi e scadenze li calcola `Libro`.
 - L'app cambia i dati solo con `Modello.esegui`, che salva la differenza in una
   transazione. Se il salvataggio fallisce, a schermo resta tutto com'era.
+- Il widget non apre l'archivio: legge `Vetrina`, che l'app riscrive a ogni modifica.
+  Con il blocco attivo resta vuoto.
 - **Schema SQLite**: una versione già pubblicata non si tocca più. Si aggiunge un
   passo in fondo a `Schema.swift`. Prima di aggiornare, l'app mette da parte una copia.
 
@@ -57,8 +62,7 @@ numero o una data sta in `ContabillCore` e ha un test.
 
 ## Fase 1: abbonamenti a mano
 
-C'è tutto tranne il widget, che ha bisogno di un secondo App ID e di un App Group:
-va in una pull request a parte, dopo che l'utente li ha creati.
+C'è tutto.
 
 Sezioni: Riepilogo, Abbonamenti, Addebiti, Cerca. Fuori dalla fase 1: banca,
 server, importazione da file, sincronizzazione, spese singole.
@@ -94,8 +98,8 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
 - Numero di build = numero di esecuzione di `testflight.yml`.
 - Il job `keepalive` riattiva il workflow ogni mese, perché GitHub spegne quelli
   programmati dopo 60 giorni senza attività.
-- App ID senza capability. Se ne serve una: prima si attiva su
-  developer.apple.com, poi si aggiunge a entitlements e `project.yml`.
+- Capability: solo **App Groups**, su entrambi gli App ID. Se ne serve un'altra: prima si
+  attiva su developer.apple.com, poi si aggiunge a `Contabill.entitlements`.
 
 ## Metodo
 

@@ -106,10 +106,10 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
           python3 -m pip install --quiet --break-system-packages "pyjwt[crypto]>=2.8,<3" 2>/dev/null || python3 -m pip install --quiet "pyjwt[crypto]>=2.8,<3"
-          # The bundle id lives only in project.yml. When iCloud or an App Group is
-          # added, pass --delete-stale with --container / --group here.
-          bundle_id=$(awk '$1 == "PRODUCT_BUNDLE_IDENTIFIER:" { print $2; exit }' "apps/$APP/project.yml")
-          python3 scripts/asc_bundle_ids.py "$bundle_id"
+          # The bundle id lives only in project.yml. Profiles made before the App
+          # Group was assigned are useless: deleting them makes Xcode create new ones.
+          bundle_id=$(awk '$1 == "CONTABILL_ID:" { print $2; exit }' "apps/$APP/project.yml")
+          python3 scripts/asc_bundle_ids.py --delete-stale --group "group.$bundle_id" "$bundle_id" "$bundle_id.widgets"
 
       - name: Archive (automatic signing)
         working-directory: apps/${{ env.APP }}

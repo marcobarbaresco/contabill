@@ -20,7 +20,7 @@ enum Avvisi {
     /// Chiede il permesso una volta sola, poi mette in coda gli avvisi.
     static func chiediPermesso() async {
         guard await permesso == .notDetermined else { return }
-        if (try? await centro.requestAuthorization(options: [.alert, .sound])) == true { Modello.condiviso.riprogrammaAvvisi() }
+        if (try? await centro.requestAuthorization(options: [.alert, .sound])) == true { Modello.condiviso.aggiornaTelefono() }
     }
 
     /// Sostituisce tutti gli avvisi in coda. iOS ne accetta 64: `Libro.avvisi` si

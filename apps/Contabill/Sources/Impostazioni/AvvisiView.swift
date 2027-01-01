@@ -69,7 +69,7 @@ struct AvvisiView: View {
             let parti = Calendar.current.dateComponents([.hour, .minute], from: nuova)
             orario = (parti.hour ?? 9) * 60 + (parti.minute ?? 0)
             Avvisi.orario = orario
-            modello.riprogrammaAvvisi()
+            modello.aggiornaTelefono()
         }
     }
 }

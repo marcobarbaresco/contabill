@@ -11,7 +11,7 @@ uscita=$2
 bundle=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
 schermate=(riepilogo riepilogo-fondo abbonamenti abbonamenti-fondo addebiti servizio servizio-fondo prezzi nuovo nuovo-frase
            nuovo-fondo modifica-fondo disdetta pausa addebito da-confermare calendario cerca impostazioni categorie tag metodi
-           avvisi copie vuota)
+           avvisi copie widget vuota)
 principali=(riepilogo addebiti servizio nuovo-frase)
 registro=$(mktemp)
 mkdir -p "$uscita"
@@ -57,12 +57,16 @@ xcrun simctl ui "$telefono" content_size accessibility-large
 for schermata in "${principali[@]}"; do fotografa "$schermata" "$schermata-grande" it it_IT; done
 xcrun simctl ui "$telefono" content_size large
 
-# L'app vera, senza dati di esempio, aperta due volte: la prima crea l'archivio, la
-# seconda lo rilegge. Deve mostrare l'invito a cominciare, non un errore.
-for _ in 1 2; do
+# L'app vera, con l'archivio su file: prima vuota, poi salva un abbonamento inventato
+# e alla riapertura deve ritrovarlo.
+vera() {
   xcrun simctl terminate "$telefono" "$bundle" 2> /dev/null || true
-  xcrun simctl launch "$telefono" "$bundle" -AppleLanguages "(it)" -AppleLocale it_IT > /dev/null
+  xcrun simctl launch "$telefono" "$bundle" -AppleLanguages "(it)" -AppleLocale it_IT "$@" > /dev/null
   sleep 12
-done
-scatta avvio-vero
+}
+vera
+scatta vera-vuota
+vera -prova-salvataggio
+vera
+scatta vera-riaperta
 ls "$uscita" | wc -l
