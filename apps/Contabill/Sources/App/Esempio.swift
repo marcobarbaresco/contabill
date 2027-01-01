@@ -55,7 +55,7 @@ enum Esempio {
         case "impostazioni": navigazione.apri(.impostazioni)
         case "categorie": navigazione.apri(.categorie)
         case "tag": navigazione.apri(.tag)
-        case "metodi": navigazione.apri(.metodi)
+        case "metodi", "tipo-metodo": navigazione.apri(.metodi)
         case "avvisi": navigazione.apri(.avvisi)
         case "copie": navigazione.apri(.copie)
         case "widget": navigazione.widget = true

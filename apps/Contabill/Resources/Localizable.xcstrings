@@ -4540,6 +4540,17 @@
         }
       }
     },
+    "Tutte le categorie" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All categories"
+          }
+        }
+      }
+    },
     "Tutti gli addebiti da sempre. Il file Excel ha anche un foglio con gli abbonamenti." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4558,6 +4569,50 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "All charges of the year"
+          }
+        }
+      }
+    },
+    "Tutti gli stati" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All statuses"
+          }
+        }
+      }
+    },
+    "Tutti i metodi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All methods"
+          }
+        }
+      }
+    },
+    "Tutti i servizi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All services"
+          }
+        }
+      }
+    },
+    "Tutti i tag" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "All tags"
           }
         }
       }
