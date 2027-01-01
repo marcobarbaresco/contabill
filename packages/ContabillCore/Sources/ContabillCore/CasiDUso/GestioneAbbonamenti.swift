@@ -13,11 +13,11 @@ public struct ModuloAbbonamento: Hashable, Sendable {
     public var inizio: DataCivile
     public var fineProva: DataCivile?
 
-    public var preavviso = 0
+    public var preavviso: Durata?
     public var impegno: Int?
     public var impegnoSiRinnova = true
     public var metodo: UUID?
-    public var avviso: Int? = 2
+    public var avviso: Durata? = .giorni(2)
 
     public init(inizio: DataCivile) { self.inizio = inizio }
 

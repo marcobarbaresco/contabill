@@ -182,9 +182,9 @@ final class ScadenzeTests: XCTestCase {
 
     func testSeIlPreavvisoEPassatoValeIlRinnovoDopo() {
         // Palestra con 30 giorni di preavviso: per gennaio è tardi.
-        XCTAssertEqual(termine("2026-12-27", dal: "2026-01-01") { $0.preavviso = 30 },
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-01-01") { $0.preavviso = .giorni(30) },
                        TermineDisdetta(entro: "2027-01-02", rinnovo: "2027-02-01"))
-        XCTAssertEqual(termine("2026-12-27", dal: "2026-03-14", .annuale) { $0.preavviso = 30 },
+        XCTAssertEqual(termine("2026-12-27", dal: "2026-03-14", .annuale) { $0.preavviso = .giorni(30) },
                        TermineDisdetta(entro: "2027-02-12", rinnovo: "2027-03-14"))
     }
 
@@ -232,7 +232,7 @@ final class AvvisiTests: XCTestCase {
     }
 
     func testConPreavvisoLungoAvvisaDueVolte() {
-        let lista = avvisi("2026-12-27", .prova(dal: "2026-03-14", .annuale) { $0.preavviso = 30 })
+        let lista = avvisi("2026-12-27", .prova(dal: "2026-03-14", .annuale) { $0.preavviso = .giorni(30) })
         XCTAssertEqual(lista.map(\.tipo), [.termine, .rinnovo])
         XCTAssertEqual(lista.map(\.giorno), ["2027-02-10", "2027-03-12"])
     }
@@ -254,6 +254,43 @@ final class AvvisiTests: XCTestCase {
         XCTAssertEqual(lista, lista.sorted { $0.giorno < $1.giorno })
         XCTAssertEqual(Set(lista.map(\.id)).count, 60)
         XCTAssertLessThan(lista.last!.giorno, "2027-07-15")
+    }
+
+    func testSettimaneEMesi() {
+        let annuale = ModuloAbbonamento.prova(dal: "2026-03-31", .annuale) { $0.preavviso = .mesi(1); $0.avviso = .settimane(2) }
+        let lista = avvisi("2026-12-27", annuale)
+        XCTAssertEqual(lista.map(\.data), ["2027-02-28", "2027-03-31"], "Un mese prima del 31 marzo è fine febbraio")
+        XCTAssertEqual(lista.map(\.giorno), ["2027-02-14", "2027-03-17"])
+        XCTAssertNil(lista[0].minuti, "L'ora è quella delle impostazioni")
+        XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-03-31", .annuale) { $0.avviso = .mesi(1) })[0].giorno, "2027-02-28")
+    }
+
+    func testOreContateDaQuandoSuccede() {
+        // Un rinnovo avviene quando comincia il suo giorno.
+        func rinnovo(_ ore: Int) -> Avviso { avvisi("2026-12-27", .prova(dal: "2026-06-10") { $0.avviso = .ore(ore) })[0] }
+        XCTAssertEqual([rinnovo(1).giorno, rinnovo(12).giorno, rinnovo(24).giorno, rinnovo(30).giorno], ["2027-01-09", "2027-01-09", "2027-01-09", "2027-01-08"])
+        XCTAssertEqual([rinnovo(1).minuti, rinnovo(12).minuti, rinnovo(24).minuti, rinnovo(30).minuti], [23 * 60, 12 * 60, 0, 18 * 60])
+
+        // Un termine scade quando il suo giorno finisce: tre ore prima sono le 21 di quel giorno.
+        let termine = avvisi("2026-12-27", .prova(dal: "2026-01-09", .annuale) { $0.avviso = .ore(3) })[0]
+        XCTAssertEqual(termine.tipo, .termine)
+        XCTAssertEqual([termine.data, termine.giorno], ["2027-01-08", "2027-01-08"])
+        XCTAssertEqual(termine.minuti, 21 * 60)
+    }
+
+    func testIlGiornoStesso() {
+        XCTAssertEqual(avvisi("2026-12-27", .prova(dal: "2026-06-03") { $0.avviso = .giorni(0) })[0].giorno, "2027-01-03")
+    }
+
+    func testPrimoAvvisoDellaScheda() {
+        var dati = Dati()
+        dati.aggiungi(.prova("Altro", dal: "2026-06-28"), Momento("2026-12-27"))
+        let quando = Momento("2026-12-27")
+        let id = dati.aggiungi(.prova(dal: "2026-06-10"), quando).abbonamento
+        XCTAssertEqual(dati.primoAvviso(con: .prova("Nuovo", dal: "2026-12-05") { $0.avviso = .settimane(1) }, quando)?.giorno, "2026-12-29")
+        XCTAssertEqual(dati.primoAvviso(con: .prova(dal: "2026-06-10") { $0.avviso = .ore(6) }, modificando: id, quando)?.giorno, "2027-01-09")
+        XCTAssertNil(dati.primoAvviso(con: .prova(dal: "2026-06-10") { $0.avviso = nil }, modificando: id, quando))
+        XCTAssertEqual(dati.abbonamenti.quante, 2, "I dati veri non cambiano")
     }
 
     func testSenzaAvvisiOPassati() {

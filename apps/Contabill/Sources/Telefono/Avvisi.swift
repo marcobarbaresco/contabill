@@ -13,6 +13,18 @@ enum Avvisi {
         set { UserDefaults.standard.set(newValue, forKey: "orarioAvvisi") }
     }
 
+    /// Quando arriva un avviso: alla sua ora, se l'anticipo è in ore, o a quella scelta.
+    private static func minuti(_ avviso: Avviso) -> Int {
+        if let suoi = avviso.minuti { suoi } else { orario }
+    }
+
+    /// Per esempio «sabato 9 gennaio alle 18:00».
+    static func quandoArriva(_ avviso: Avviso) -> String {
+        let giorno = avviso.giorno.istante(), minuti = minuti(avviso)
+        let ora = Calendar.current.date(bySettingHour: minuti / 60, minute: minuti % 60, second: 0, of: giorno) ?? giorno
+        return String(localized: "\(giorno.formatted(.dateTime.weekday(.wide).day().month(.wide))) alle \(ora.formatted(date: .omitted, time: .shortened))")
+    }
+
     static var permesso: UNAuthorizationStatus {
         get async { await centro.notificationSettings().authorizationStatus }
     }
@@ -30,8 +42,8 @@ enum Avvisi {
         let richieste = libro.avvisi().map { avviso in
             let (titolo, testo) = testi(avviso, libro)
             var quando = DateComponents(year: avviso.giorno.anno, month: avviso.giorno.mese, day: avviso.giorno.giorno)
-            quando.hour = orario / 60
-            quando.minute = orario % 60
+            quando.hour = minuti(avviso) / 60
+            quando.minute = minuti(avviso) % 60
             return UNNotificationRequest(identifier: avviso.id, content: contenuto(titolo, testo, servizio: avviso.servizio),
                                          trigger: UNCalendarNotificationTrigger(dateMatching: quando, repeats: false))
         }

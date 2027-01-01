@@ -158,11 +158,27 @@ func elencoBreve(_ nomi: [String], massimo: Int = 2) -> String {
     return String(localized: "\(nomi.prefix(massimo).joined(separator: ", ")) e altri \(nomi.count - massimo)")
 }
 
-/// Quanti giorni prima arriva un avviso.
-func anticipoScritto(_ giorni: Int?) -> String {
-    switch giorni {
-    case nil: String(localized: "Mai")
-    case 0: String(localized: "Il giorno stesso")
-    case let giorni?: String(localized: "\(giorni) giorni prima")
+extension Durata {
+    /// 12 ore, 3 giorni, 2 settimane, 1 mese.
+    var testo: String {
+        switch unita {
+        case .ora: String(localized: "\(quante) ore")
+        case .giorno: String(localized: "\(quante) giorni")
+        case .settimana: String(localized: "\(quante) settimane")
+        case .mese: String(localized: "\(quante) mesi")
+        }
     }
+}
+
+/// Quanto prima arriva un avviso.
+func anticipoScritto(_ durata: Durata?) -> String {
+    guard let durata else { return String(localized: "Mai") }
+    guard durata.quante > 0 else { return String(localized: "Il giorno stesso") }
+    return String(localized: "\(durata.testo) prima")
+}
+
+/// La durata di un impegno: in anni quando sono interi.
+func impegnoScritto(_ mesi: Int?) -> String {
+    guard let mesi else { return String(localized: "Nessuno") }
+    return mesi % 12 == 0 ? String(localized: "\(mesi / 12) anni") : Durata.mesi(mesi).testo
 }

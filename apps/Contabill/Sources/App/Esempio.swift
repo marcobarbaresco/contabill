@@ -41,7 +41,7 @@ enum Esempio {
         case "nuovo-frase":
             let inglese = Locale.current.language.languageCode == .english
             navigazione.pannello = .nuovo(frase: inglese ? "YouTube Premium 13.99 a month from January 2" : "YouTube Premium 13,99 al mese dal 2 gennaio")
-        case "modifica": navigazione.pannello = .modifica(abbonamento("Netflix"))
+        case "modifica", "avvisami": navigazione.pannello = .modifica(abbonamento("Netflix"))
         case "disdetta": navigazione.pannello = .disdetta(abbonamento("Amazon Prime"))
         case "pausa": navigazione.pannello = .pausa(abbonamento("Palestra"))
         case "addebito": navigazione.pannello = modello.libro.daConfermare.last.map { .addebito($0.id) }

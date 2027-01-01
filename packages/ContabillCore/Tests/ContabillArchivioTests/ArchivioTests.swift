@@ -76,6 +76,34 @@ final class ArchivioTests: XCTestCase {
         try salva("eliminazione del servizio")
     }
 
+    /// Un archivio della 0.2.0, con avvisi e preavvisi in giorni, passa alla versione nuova.
+    func testAggiornamentoDallaPrimaVersione() throws {
+        let vecchio = try Database(percorso: percorso())
+        try vecchio.esegui(Schema.versioni[0])
+        try vecchio.esegui("PRAGMA user_version = 1")
+        let servizio = UUID()
+        try vecchio.esegui("INSERT INTO servizio VALUES (?, 'Prova', NULL, NULL, '', 0, 0)", [.testo(servizio.uuidString)])
+        let casi: [(preavviso: Int, avviso: Int?)] = [(0, 2), (30, 7), (14, nil), (0, 0)]
+        let id = casi.map { _ in UUID() }
+        for (caso, id) in zip(casi, id) {
+            try vecchio.esegui("INSERT INTO abbonamento VALUES (?, ?, 1, 'mese', '2026-06-03', NULL, ?, NULL, 1, NULL, ?, NULL, NULL, 0, 0)",
+                               [.testo(id.uuidString), .testo(servizio.uuidString), .intero(caso.preavviso), caso.avviso.map(Valore.intero) ?? .nullo])
+        }
+
+        var copiati = 0
+        let archivio = try Archivio(percorso: percorso()) { _ in copiati += 1 }
+        let dati = try archivio.leggi()
+        XCTAssertEqual(copiati, 1, "Prima di aggiornare si mette da parte una copia")
+        XCTAssertEqual(id.map { dati.abbonamenti[$0]?.preavviso }, [nil, .giorni(30), .settimane(2), nil])
+        XCTAssertEqual(id.map { dati.abbonamenti[$0]?.avviso }, [.giorni(2), .settimane(1), nil, .giorni(0)])
+
+        // E le unità nuove si salvano e si ritrovano.
+        var nuovi = dati
+        nuovi.abbonamenti.cambia(id[0], il: Date(timeIntervalSince1970: 1)) { $0.avviso = .ore(12); $0.preavviso = .mesi(1) }
+        try archivio.scrivi(da: dati, a: nuovi)
+        XCTAssertEqual(try Archivio(percorso: percorso()).leggi(), nuovi)
+    }
+
     func testUnErroreNonLasciaNullaAMeta() throws {
         let archivio = try Archivio(percorso: percorso())
         let (dati, _) = Dati.esempio()

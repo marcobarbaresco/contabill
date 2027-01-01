@@ -148,15 +148,15 @@ public struct Abbonamento: Riga {
     public var inizio: DataCivile
     /// Quando finisce la prova gratuita: è anche il giorno del primo addebito.
     public var fineProva: DataCivile?
-    /// Giorni di anticipo chiesti dal contratto per disdire.
-    public var preavviso: Int
+    /// Quanto prima del rinnovo il contratto chiede di disdire, se lo chiede.
+    public var preavviso: Durata?
     /// Durata minima in mesi, se c'è. Non coincide con la frequenza.
     public var impegno: Int?
     /// Se alla fine dell'impegno ne comincia un altro uguale.
     public var impegnoSiRinnova: Bool
     public var metodo: UUID?
-    /// Giorni di anticipo degli avvisi. `nil` per non riceverne.
-    public var avviso: Int?
+    /// Quanto prima arrivano gli avvisi. `nil` per non riceverne.
+    public var avviso: Durata?
     public var pause: [Pausa]
     public var disdettoIl: DataCivile?
     /// Dopo la disdetta: fin quando si può usare. Da quel giorno non si paga più.
@@ -165,8 +165,8 @@ public struct Abbonamento: Riga {
     public var eliminato: Bool
 
     public init(id: UUID = UUID(), servizio: UUID, frequenza: Frequenza, inizio: DataCivile,
-                fineProva: DataCivile? = nil, preavviso: Int = 0, impegno: Int? = nil,
-                impegnoSiRinnova: Bool = true, metodo: UUID? = nil, avviso: Int? = nil,
+                fineProva: DataCivile? = nil, preavviso: Durata? = nil, impegno: Int? = nil,
+                impegnoSiRinnova: Bool = true, metodo: UUID? = nil, avviso: Durata? = nil,
                 pause: [Pausa] = [], disdettoIl: DataCivile? = nil, attivoFino: DataCivile? = nil,
                 aggiornato: Date = .distantPast, eliminato: Bool = false) {
         self.id = id

@@ -4,7 +4,8 @@ import Foundation
 ///
 /// Serve per il ripristino e per passare dall'app di prova a quella definitiva.
 public struct CopiaDiSicurezza: Codable, Hashable, Sendable {
-    public static let versioneAttuale = 1
+    /// La 2 conserva l'unità di avvisi e preavvisi. Le copie della 1 si leggono ancora.
+    public static let versioneAttuale = 2
 
     public let app: String
     public let versione: Int
@@ -59,6 +60,8 @@ extension Dati {
         for var riga in abbonamenti.tutte.values {
             guard servizi.tutte[riga.servizio] != nil else { esito.abbonamenti.togli(riga.id); continue }
             if let metodo = riga.metodo, metodi.tutte[metodo] == nil { riga.metodo = nil }
+            // Le copie della versione 1 scrivevano zero per nessun preavviso.
+            if riga.preavviso?.quante == 0 { riga.preavviso = nil }
             esito.abbonamenti.sostituisci(riga)
         }
         for riga in prezzi.tutte.values where esito.abbonamenti.tutte[riga.abbonamento] == nil { esito.prezzi.togli(riga.id) }

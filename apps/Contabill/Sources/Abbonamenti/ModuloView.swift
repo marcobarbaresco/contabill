@@ -63,6 +63,9 @@ struct ModuloView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { barra }
             .scrollDismissesKeyboard(.interactively)
+            #if DEBUG
+            .navigationDestination(isPresented: .constant(Esempio.schermata == "avvisami")) { sceltaAvviso }
+            #endif
         }
         .interactiveDismissDisabled(bozza != iniziale)
         .task(id: frase) { await leggiFrase() }
@@ -363,7 +366,7 @@ struct ModuloView: View {
             } label: {
                 RigaValore(etichetta: "Pagato con", valore: libro.nomeMetodo(bozza.modulo.metodo) ?? String(localized: "Non indicato"))
             }
-            RigaScelta("Avvisami", [Int?](arrayLiteral: nil, 0, 1, 2, 3, 7, 14, 30).map { ($0, anticipoScritto($0)) }, $bozza.modulo.avviso)
+            NavigationLink { sceltaAvviso } label: { RigaValore(etichetta: "Avvisami", valore: anticipoScritto(bozza.modulo.avviso)) }
             NavigationLink {
                 SceltaTag(scelti: campo(\.modulo.tag, .tag))
             } label: {
@@ -384,14 +387,40 @@ struct ModuloView: View {
         }
     }
 
+    private var sceltaAvviso: some View {
+        SceltaDurata(titolo: "Avvisami", comuni: [nil, .giorni(0), .giorni(1), .giorni(2), .giorni(3), .settimane(1), .settimane(2), .mesi(1)],
+                     unita: [.ora, .giorno, .settimana, .mese], scritta: anticipoScritto, scelta: $bozza.modulo.avviso) { scelta in
+            guard scelta != nil else { return String(localized: "Per questo abbonamento non arrivano avvisi.") }
+            // Un esempio vero dice più di una regola, soprattutto con le ore.
+            let modulo = bozza.completa
+            guard modulo.problemi.isEmpty, let avviso = modello.libro.dati.primoAvviso(con: modulo, modificando: modifica, modello.quando) else {
+                return scelta?.unita == .ora ? String(localized: "Le ore si contano dalla mezzanotte in cui comincia il giorno del rinnovo.") : ""
+            }
+            return String(localized: "Il prossimo arriva \(Avvisi.quandoArriva(avviso)).")
+        }
+    }
+
     // MARK: Disdetta
 
     private var sezioneDisdetta: some View {
         Riquadro {
-            RigaScelta("Preavviso", [0, 7, 14, 15, 30, 60, 90].map { ($0, $0 == 0 ? String(localized: "Nessuno") : String(localized: "\($0) giorni")) }, $bozza.modulo.preavviso)
-            RigaScelta("Impegno minimo", [Int?](arrayLiteral: nil, 6, 12, 18, 24, 30, 36).map { mesi in
-                (mesi, mesi.map { String(localized: "\($0) mesi") } ?? String(localized: "Nessuno"))
-            }, $bozza.modulo.impegno)
+            NavigationLink {
+                SceltaDurata(titolo: "Preavviso", comuni: [nil, .settimane(1), .settimane(2), .mesi(1), .mesi(2), .mesi(3)], unita: [.giorno, .settimana, .mese],
+                             scritta: { $0?.testo ?? String(localized: "Nessuno") }, scelta: $bozza.modulo.preavviso) { _ in
+                    String(localized: "Quanto prima del rinnovo il contratto ti chiede di disdire.")
+                }
+            } label: {
+                RigaValore(etichetta: "Preavviso", valore: bozza.modulo.preavviso?.testo ?? String(localized: "Nessuno"))
+            }
+            NavigationLink {
+                SceltaDurata(titolo: "Impegno minimo", comuni: [nil, .mesi(6), .mesi(12), .mesi(18), .mesi(24), .mesi(36)], unita: [.mese],
+                             scritta: { impegnoScritto($0?.quante) },
+                             scelta: Binding { bozza.modulo.impegno.map(Durata.mesi) } set: { bozza.modulo.impegno = $0?.quante }) { _ in
+                    String(localized: "Per quanto tempo il contratto ti lega, anche se paghi ogni mese.")
+                }
+            } label: {
+                RigaValore(etichetta: "Impegno minimo", valore: impegnoScritto(bozza.modulo.impegno))
+            }
             if bozza.modulo.impegno != nil {
                 Toggle(isOn: $bozza.modulo.impegnoSiRinnova) { Text("L’impegno si rinnova").foregroundStyle(.testoSecondario) }
             }

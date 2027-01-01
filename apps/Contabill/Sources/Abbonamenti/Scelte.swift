@@ -173,21 +173,80 @@ struct SceltaFrequenza: View {
                 }
             }
             Riquadro(Text("Un’altra frequenza")) {
-                Stepper(value: Binding { scelta.ogni } set: { scelta = Frequenza(ogni: $0, scelta.unita) }, in: 1...60) {
-                    Text(scelta.nome).fontWeight(.semibold)
-                }
-                Picker("Unità", selection: Binding { scelta.unita } set: { scelta = Frequenza(ogni: scelta.ogni, $0) }) {
-                    Text("Giorni").tag(Frequenza.Unita.giorno)
-                    Text("Settimane").tag(Frequenza.Unita.settimana)
-                    Text("Mesi").tag(Frequenza.Unita.mese)
-                    Text("Anni").tag(Frequenza.Unita.anno)
-                }
-                .pickerStyle(.segmented)
+                Componi(testo: scelta.nome, numero: Binding { scelta.ogni } set: { scelta = Frequenza(ogni: $0, scelta.unita) },
+                        unita: Binding { scelta.unita } set: { scelta = Frequenza(ogni: scelta.ogni, $0) },
+                        scelte: [(.giorno, "Giorni"), (.settimana, "Settimane"), (.mese, "Mesi"), (.anno, "Anni")])
             }
         }
         .elencoContabill()
         .navigationTitle("Si rinnova")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Un valore da comporre: il numero con più e meno, l'unità scelta sotto.
+private struct Componi<Unita: Hashable>: View {
+    let testo: String
+    @Binding var numero: Int
+    @Binding var unita: Unita
+    /// Con una sola unità non c'è nulla da scegliere.
+    let scelte: [(valore: Unita, nome: LocalizedStringKey)]
+
+    var body: some View {
+        Stepper(value: $numero, in: 1...60) { Text(testo).fontWeight(.semibold) }
+        if scelte.count > 1 {
+            Picker("Unità", selection: $unita) { ForEach(scelte, id: \.valore) { Text($0.nome).tag($0.valore) } }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+        }
+    }
+}
+
+// MARK: - Durate
+
+/// Quanto prima o per quanto tempo: le durate più comuni, o una da comporre.
+struct SceltaDurata: View {
+    @Environment(\.dismiss) private var chiudi
+    let titolo: LocalizedStringKey
+    let comuni: [Durata?]
+    let unita: [Durata.Unita]
+    let scritta: (Durata?) -> String
+    @Binding var scelta: Durata?
+    /// Che cosa comporta la scelta, per esempio quando arriva il prossimo avviso.
+    var spiegazione: (Durata?) -> String = { _ in "" }
+
+    var body: some View {
+        // Senza una durata scelta si compone a partire dalla più corta.
+        let base = scelta.flatMap { $0.quante > 0 ? $0 : nil } ?? Durata(1, unita.contains(.giorno) ? .giorno : unita[0])
+        List {
+            Riquadro {
+                ForEach(comuni, id: \.self) { durata in
+                    RigaSpunta(nome: scritta(durata), scelta: durata == scelta) {
+                        scelta = durata
+                        chiudi()
+                    }
+                }
+            }
+            Riquadro(Text("Un’altra durata")) {
+                Componi(testo: scritta(base), numero: Binding { base.quante } set: { scelta = Durata($0, base.unita) },
+                        unita: Binding { base.unita } set: { scelta = Durata(base.quante, $0) },
+                        scelte: unita.map { ($0, Self.nome($0)) })
+            } piede: {
+                Text(spiegazione(scelta))
+            }
+        }
+        .elencoContabill()
+        .navigationTitle(titolo)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private static func nome(_ unita: Durata.Unita) -> LocalizedStringKey {
+        switch unita {
+        case .ora: "Ore"
+        case .giorno: "Giorni"
+        case .settimana: "Settimane"
+        case .mese: "Mesi"
+        }
     }
 }
 

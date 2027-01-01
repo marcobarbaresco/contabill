@@ -39,7 +39,7 @@ struct AbbonamentiView: View {
     @ViewBuilder private func sezioni(_ elenco: ElencoAbbonamenti, _ libro: Libro) -> some View {
         switch ordine {
         case .scadenza:
-            sezione(Text("Entro 7 giorni"), elenco.entro7Giorni, libro)
+            sezione(Text("Entro una settimana"), elenco.entro7Giorni, libro)
             sezione(elenco.entro7Giorni.isEmpty ? Text("In ordine di scadenza") : Text("Più avanti"), elenco.piuAvanti, libro)
         case .costo:
             sezione(Text("Dal più caro"), (elenco.entro7Giorni + elenco.piuAvanti).sorted { $0.costoAnnuo > $1.costoAnnuo }, libro)

@@ -37,7 +37,7 @@ struct AvvisiView: View {
                 } else if provaInviata {
                     Text("Arriva tra cinque secondi. Se torni alla schermata Home lo vedi come gli altri.")
                 } else {
-                    Text("Quanti giorni prima lo scegli in ogni abbonamento.")
+                    Text("Quanto prima lo scegli in ogni abbonamento. Quelli in ore arrivano all’ora calcolata, non a questa.")
                 }
             }
             if !prossimi.isEmpty {
@@ -45,7 +45,7 @@ struct AvvisiView: View {
                     ForEach(prossimi) { avviso in
                         let testi = Avvisi.testi(avviso, libro)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(avviso.giorno.relativa(oggi: libro.oggi)).font(.footnote.weight(.semibold)).foregroundStyle(.dato)
+                            Text(avviso.minuti == nil ? avviso.giorno.relativa(oggi: libro.oggi) : Avvisi.quandoArriva(avviso).conIniziale).font(.footnote.weight(.semibold)).foregroundStyle(.dato)
                             Text(testi.titolo).fontWeight(.semibold).foregroundStyle(.testo)
                             Text(testi.testo).font(.subheadline).foregroundStyle(.testoSecondario)
                         }
