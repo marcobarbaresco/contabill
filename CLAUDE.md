@@ -85,6 +85,8 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
   e tag, ambra avvisi e disdetta. La testata prende la tinta della categoria.
 - Testi in italiano nel codice, inglese in `Localizable.xcstrings`. Con un numero
   servono singolare e plurale in entrambe le lingue. La CI segnala quelli mancanti.
+- Animazioni solo da `Stile/Movimento.swift`, brevi e mai tra le sezioni in basso: la riga
+  che si apre, il pannello che nasce dal +, le cifre che scorrono, le barre del mese.
 - Testo dinamico, VoiceOver, trasparenza e movimento ridotti vanno rispettati.
 
 ## CI

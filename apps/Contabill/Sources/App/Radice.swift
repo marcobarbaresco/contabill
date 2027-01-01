@@ -7,6 +7,7 @@ struct Radice: View {
     @Environment(Navigazione.self) private var navigazione
     @Environment(Blocco.self) private var blocco
     @Environment(\.colorScheme) private var tema
+    @Namespace private var spazio
 
     var body: some View {
         if blocco.appenaAperta {
@@ -37,8 +38,9 @@ struct Radice: View {
             }
         }
         .sheet(item: $navigazione.pannello) { pannello in
-            PannelloView(pannello: pannello)
+            PannelloView(pannello: pannello).environment(\.spazioZoom, spazio)
         }
+        .environment(\.spazioZoom, spazio)
         // Il tocco su una riga del widget: contabill://servizio/<id>
         .onOpenURL { pagina in
             if pagina.host() == "servizio", let servizio = UUID(uuidString: pagina.lastPathComponent) { navigazione.mostra(servizio: servizio) }
@@ -66,7 +68,7 @@ private struct Pila<Contenuto: View>: View {
         NavigationStack(path: navigazione.percorso(sezione)) {
             contenuto.navigationDestination(for: Destinazione.self) { destinazione in
                 switch destinazione {
-                case .servizio(let id): ServizioView(id: id)
+                case .servizio(let id, let riga): ServizioView(id: id).siApre(da: riga.map { AnyHashable($0) })
                 case .prezzi(let id): StoricoPrezziView(id: id)
                 case .metodo(let id): AbbonamentiDelMetodo(id: id)
                 case .daConfermare: DaConfermareView()
@@ -89,7 +91,7 @@ private struct PannelloView: View {
     var body: some View {
         Group {
             switch pannello {
-            case .nuovo(let frase): ModuloView(frase: frase)
+            case .nuovo(let frase, let sezione): ModuloView(frase: frase).siApre(da: sezione.map { AnyHashable($0) })
             case .modifica(let id): ModuloView(modifica: id)
             case .disdetta(let id): DisdettaView(id: id)
             case .pausa(let id): PausaView(id: id)

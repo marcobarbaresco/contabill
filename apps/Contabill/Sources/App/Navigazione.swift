@@ -2,20 +2,38 @@ import ContabillCore
 import Observation
 import SwiftUI
 
-enum Sezione: Hashable, CaseIterable {
+nonisolated enum Sezione: Hashable, CaseIterable {
     case riepilogo, abbonamenti, addebiti, cerca
 }
 
 /// Le schermate che si aprono dentro una sezione.
 enum Destinazione: Hashable {
-    case servizio(UUID), prezzi(UUID), metodo(UUID)
+    /// `da` è la riga toccata: la schermata si apre da lì e lì si richiude.
+    case servizio(UUID, da: Riga? = nil)
+    case prezzi(UUID), metodo(UUID)
     case daConfermare, calendario
     case impostazioni, categorie, tag, metodi, avvisi, copie
 }
 
+/// Una riga da cui si apre un servizio. Lo stesso servizio può stare in più elenchi, e
+/// più volte nello stesso: per l'animazione serve sapere quale riga è stata toccata.
+nonisolated struct Riga: Hashable {
+    nonisolated enum Elenco { case rinnovi, abbonamenti, ricerca, calendario, metodo }
+
+    let elenco: Elenco
+    let voce: AnyHashable
+
+    init(_ elenco: Elenco, _ voce: some Hashable) {
+        self.elenco = elenco
+        self.voce = AnyHashable(voce)
+    }
+}
+
 /// I pannelli che salgono dal basso.
 enum Pannello: Hashable, Identifiable {
-    case nuovo(frase: String), modifica(UUID)
+    /// `da` è la sezione del pulsante + toccato, se si arriva da lì.
+    case nuovo(frase: String, da: Sezione? = nil)
+    case modifica(UUID)
     case disdetta(UUID), pausa(UUID)
     case addebito(UUID), nuovoAddebito(servizio: UUID)
 

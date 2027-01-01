@@ -175,13 +175,12 @@ private struct RigaEvento: View {
     let libro: Libro
 
     var body: some View {
-        NavigationLink(value: Destinazione.servizio(evento.servizio)) {
+        RigaCheApre(evento.servizio, da: Riga(.calendario, evento.id)) {
             RigaServizio(nome: libro.dati.servizi[evento.servizio]?.nome ?? "", tinta: libro.categoria(di: evento.servizio)?.tinta,
                          dettaglio: dettaglio, urgente: urgente, spento: spento) {
                 if let importo { ImportoConNota(importo: importo, spento: spento) }
             }
         }
-        .navigationLinkIndicatorVisibility(.hidden)
     }
 
     private var dettaglio: String {

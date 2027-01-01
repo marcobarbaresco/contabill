@@ -6,6 +6,40 @@ import SwiftUI
 struct StrisciaMese: View {
     let riepilogo: RiepilogoMese
     let libro: Libro
+    @Environment(\.accessibilityReduceMotion) private var fermo
+    /// Le barre crescono una volta sola, all'apertura dell'app.
+    private static var cresciute = false
+    @State private var crescita: CGFloat = StrisciaMese.cresciute ? 1 : 0
+
+    var body: some View {
+        Barre(riepilogo: riepilogo, libro: libro, crescita: crescita)
+            .accessibilityElement()
+            .accessibilityLabel(Text("Addebiti giorno per giorno"))
+            .accessibilityValue(Text(descrizione))
+            .onAppear {
+                guard !Self.cresciute else { return }
+                Self.cresciute = true
+                withAnimation(fermo ? nil : .smooth(duration: 0.7).delay(0.15)) { crescita = 1 }
+            }
+    }
+
+    private var descrizione: String {
+        riepilogo.giorni.flatMap(\.voci).map { voce in
+            let nome = libro.dati.servizi[voce.servizio]?.nome ?? ""
+            return "\(voce.data.giornoMese), \(nome), \(voce.euro.testo), \(voce.stato.nome)"
+        }.joined(separator: ". ")
+    }
+}
+
+/// Il disegno della striscia, con le barre alte quanto dice `crescita`, da 0 a 1.
+private struct Barre: View, Animatable {
+    let riepilogo: RiepilogoMese
+    let libro: Libro
+    nonisolated var crescita: CGFloat
+    nonisolated var animatableData: CGFloat {
+        get { crescita }
+        set { crescita = newValue }
+    }
     @ScaledMetric(relativeTo: .caption) private var carattere: CGFloat = 12
 
     private static let barre: CGFloat = 84, larghezzaBarra: CGFloat = 10
@@ -15,9 +49,6 @@ struct StrisciaMese: View {
     var body: some View {
         Canvas { contesto, misura in disegna(contesto, misura) }
             .frame(height: sopra + Self.barre + 8 + min(carattere, 20) * 1.3)
-            .accessibilityElement()
-            .accessibilityLabel(Text("Addebiti giorno per giorno"))
-            .accessibilityValue(Text(descrizione))
     }
 
     private func disegna(_ contesto: GraphicsContext, _ misura: CGSize) {
@@ -40,7 +71,9 @@ struct StrisciaMese: View {
             let x = centro(giorno.giorno)
             var y = base
             for voce in giorno.voci where voce.euro > .zero && massimo > 0 {
-                let alta = max(9, Self.barre * CGFloat(voce.euro.centesimi) / CGFloat(massimo))
+                let alta = max(9, Self.barre * CGFloat(voce.euro.centesimi) / CGFloat(massimo)) * crescita
+                // Appena nata è più sottile del suo bordo.
+                guard alta > 2 else { continue }
                 let tinta = libro.categoria(di: voce.servizio)?.tinta ?? .ardesia
                 contesto.disegnaBarra(CGRect(x: x - Self.larghezzaBarra / 2, y: y - alta, width: Self.larghezzaBarra, height: alta), voce.stato, tinta.sullaScheda)
                 y -= alta + 2
@@ -64,13 +97,6 @@ struct StrisciaMese: View {
             let meta = oggi.measure(in: misura).width / 2
             contesto.draw(oggi, at: CGPoint(x: min(max(x, meta), misura.width - meta), y: sopra - 4), anchor: .bottom)
         }
-    }
-
-    private var descrizione: String {
-        riepilogo.giorni.flatMap(\.voci).map { voce in
-            let nome = libro.dati.servizi[voce.servizio]?.nome ?? ""
-            return "\(voce.data.giornoMese), \(nome), \(voce.euro.testo), \(voce.stato.nome)"
-        }.joined(separator: ". ")
     }
 }
 

@@ -55,10 +55,7 @@ struct AbbonamentiView: View {
         if !voci.isEmpty {
             Riquadro(titolo) {
                 ForEach(voci) { voce in
-                    NavigationLink(value: Destinazione.servizio(voce.servizio.id)) {
-                        RigaAbbonamento(voce: voce, libro: libro)
-                    }
-                    .navigationLinkIndicatorVisibility(.hidden)
+                    RigaCheApre(voce.servizio.id, da: Riga(.abbonamenti, voce.id)) { RigaAbbonamento(voce: voce, libro: libro) }
                     .swipeActions(edge: .trailing) { AzioniVeloci(voce: voce) }
                     .contextMenu { AzioniAbbonamento(voce: voce) }
                 }
@@ -93,7 +90,7 @@ struct AbbonamentiView: View {
                     .tint(filtro.restringe ? .accentColor : nil)
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            ToolbarItem(placement: .topBarTrailing) { PulsanteAggiungi() }
+            BarraAggiungi(sezione: .abbonamenti)
         }
     }
 
