@@ -60,12 +60,12 @@ numero o una data sta in `ContabillCore` e ha un test.
 - La copia di sicurezza serve anche a passare dall'app di prova a quella
   definitiva: un campo nuovo va sempre letto e scritto anche lì.
 
-## Fase 1: abbonamenti a mano
+## Cosa c'è e cosa manca
 
-C'è tutto.
-
-Sezioni: Riepilogo, Abbonamenti, Addebiti, Cerca. Fuori dalla fase 1: banca,
-server, importazione da file, sincronizzazione, spese singole.
+L'app copre gli abbonamenti inseriti a mano, in quattro sezioni: Riepilogo, Abbonamenti,
+Addebiti, Cerca. Tutto il resto (banca, importazione da file, server, sincronizzazione, spese
+singole) sta nelle [issue](https://github.com/marcobarbaresco/contabill/issues). Non si
+aggiunge nulla che non abbia una issue.
 
 Apple Intelligence propone e l'utente conferma. Non calcola mai un totale. Prima
 leggono le regole (`Lettore`), lei riempie solo ciò che manca, e quello che non si
@@ -101,6 +101,20 @@ ritrova nel testo viene scartato (`SchedaLetta.verificata`).
   programmati dopo 60 giorni senza attività.
 - Capability: solo **App Groups**, su entrambi gli App ID. Se ne serve un'altra: prima si
   attiva su developer.apple.com, poi si aggiunge a `Contabill.entitlements`.
+
+## Issue e priorità
+
+Le issue sono l'unico elenco di cose da fare. Niente fasi né altri file.
+
+- Ognuna ha una label di tipo (`feature`, `improvement`, `fix`) e una di priorità
+  (`priority: high`, `priority: medium`, `priority: low`). La priorità la decide l'utente.
+- Al massimo tre in `high`.
+- «Prossima» vuol dire la più importante tra quelle che non aspettano altre issue. A pari
+  priorità vengono prima i `fix`, poi le più vecchie.
+- Una richiesta fatta in chat diventa una issue prima del codice, se non si fa subito.
+- Una issue grande si divide in più issue quando si comincia, non prima.
+- La pull request la chiude con `Closes #12` nella descrizione.
+- Sono pubbliche: nessun dato personale e nessuna schermata con abbonamenti veri.
 
 ## Branch e pull request
 
