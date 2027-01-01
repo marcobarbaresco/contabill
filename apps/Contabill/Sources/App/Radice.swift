@@ -32,8 +32,8 @@ struct Radice: View {
             Tab("Addebiti", systemImage: Simbolo.addebiti, value: Sezione.addebiti) {
                 Pila(sezione: .addebiti) { AddebitiView() }
             }
-            // Con questo ruolo sta staccata dalle altre, come nel progetto grafico.
-            Tab("Cerca", systemImage: Simbolo.cerca, value: Sezione.cerca, role: .prominent) {
+            // Senza ruolo: con `.prominent`, e a volte con `.search`, il sistema la stacca in un cerchio.
+            Tab("Cerca", systemImage: Simbolo.cerca, value: Sezione.cerca) {
                 Pila(sezione: .cerca) { CercaView() }
             }
         }
