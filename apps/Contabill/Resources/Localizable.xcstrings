@@ -23,6 +23,17 @@
         }
       }
     },
+    "%@ prima" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ before"
+          }
+        }
+      }
+    },
     "%@ da confermare" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -74,17 +85,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ expected"
-          }
-        }
-      }
-    },
-    "%@ prima" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ before"
           }
         }
       }
@@ -367,47 +367,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld addebiti da confermare"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld anni" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld anno"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld anni"
-                }
-              }
-            }
-          }
-        },
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld year"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld years"
                 }
               }
             }
@@ -736,6 +695,47 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld anni" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anni"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
                 }
               }
             }
