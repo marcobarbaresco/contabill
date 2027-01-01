@@ -944,17 +944,6 @@
         }
       }
     },
-    "Altri anni" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Other years"
-          }
-        }
-      }
-    },
     "Altri periodi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2389,17 +2378,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The next one arrives %@."
-          }
-        }
-      }
-    },
-    "Il tuo %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your %@"
           }
         }
       }

@@ -196,7 +196,8 @@ private struct BarraFiltri: View {
     }
 }
 
-private struct PillolaFiltro: View {
+/// Un pulsante che dice cosa si sta guardando: corallo quando una scelta è attiva.
+struct PillolaFiltro: View {
     let testo: String
     let acceso: Bool
 
