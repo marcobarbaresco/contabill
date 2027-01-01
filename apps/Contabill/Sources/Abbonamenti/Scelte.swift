@@ -8,12 +8,14 @@ struct RigaScelta<Valore: Hashable>: View {
     private let etichetta: LocalizedStringKey
     private let voci: [(valore: Valore, nome: String)]
     private let vuoto: String
+    private let simbolo: ((Valore) -> String)?
     @Binding private var scelta: Valore
 
-    init(_ etichetta: LocalizedStringKey, _ voci: [(Valore, String)], _ scelta: Binding<Valore>, vuoto: String = "") {
+    init(_ etichetta: LocalizedStringKey, _ voci: [(Valore, String)], _ scelta: Binding<Valore>, vuoto: String = "", simbolo: ((Valore) -> String)? = nil) {
         self.etichetta = etichetta
         self.voci = voci.map { (valore: $0.0, nome: $0.1) }
         self.vuoto = vuoto
+        self.simbolo = simbolo
         _scelta = scelta
     }
 
@@ -24,24 +26,25 @@ struct RigaScelta<Valore: Hashable>: View {
 
     var body: some View {
         NavigationLink {
-            ElencoDiValori(titolo: etichetta, voci: voci, scelta: $scelta)
+            ElencoDiValori(titolo: etichetta, voci: voci, simbolo: simbolo, scelta: $scelta)
         } label: {
             RigaValore(etichetta: etichetta, valore: voci.first { $0.valore == scelta }?.nome ?? vuoto)
         }
     }
 }
 
-private struct ElencoDiValori<Valore: Hashable>: View {
+struct ElencoDiValori<Valore: Hashable>: View {
     @Environment(\.dismiss) private var chiudi
     let titolo: LocalizedStringKey
     let voci: [(valore: Valore, nome: String)]
+    var simbolo: ((Valore) -> String)?
     @Binding var scelta: Valore
 
     var body: some View {
         List {
             Riquadro {
                 ForEach(voci, id: \.valore) { voce in
-                    RigaSpunta(nome: voce.nome, scelta: voce.valore == scelta) {
+                    RigaSpunta(nome: voce.nome, simbolo: simbolo?(voce.valore), scelta: voce.valore == scelta) {
                         scelta = voce.valore
                         chiudi()
                     }

@@ -11,7 +11,7 @@ uscita=$2
 bundle=$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$app/Info.plist")
 schermate=(riepilogo riepilogo-fondo abbonamenti abbonamenti-fondo addebiti servizio servizio-fondo prezzi nuovo nuovo-frase
            nuovo-fondo modifica modifica-fondo avvisami disdetta pausa addebito da-confermare calendario cerca impostazioni categorie tag metodi
-           avvisi copie widget vuota)
+           avvisi copie widget vuota tipo-metodo)
 principali=(riepilogo addebiti servizio nuovo-frase)
 registro=$(mktemp)
 mkdir -p "$uscita"

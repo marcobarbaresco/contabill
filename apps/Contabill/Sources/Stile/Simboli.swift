@@ -69,7 +69,13 @@ nonisolated enum Simbolo {
 extension MetodoPagamento {
     /// Chi lascia il tipo di partenza ottiene comunque il simbolo giusto, se il nome lo dice.
     var simbolo: String {
-        switch tipo == .carta ? Tipo(dalNome: nome) : tipo {
+        (tipo == .carta ? Tipo(dalNome: nome) : tipo).simbolo
+    }
+}
+
+extension MetodoPagamento.Tipo {
+    var simbolo: String {
+        switch self {
         case .carta: Simbolo.metodi
         case .conto: Simbolo.conto
         case .paypal: Simbolo.borsellino

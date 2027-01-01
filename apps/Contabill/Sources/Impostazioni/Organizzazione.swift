@@ -227,6 +227,9 @@ struct MetodiView: View {
             }
         }
         .sheet(item: $aperto) { SchedaMetodo($0).environment(\.inFoglio, true) }
+        #if DEBUG
+        .onAppear { if Esempio.schermata == "tipo-metodo" { aperto = libro.metodi.first } }
+        #endif
     }
 
     private func dettaglio(_ metodo: MetodoPagamento) -> String {
@@ -253,7 +256,7 @@ private struct SchedaMetodo: View {
             List {
                 Riquadro {
                     TextField("Nome", text: $metodo.nome).fontWeight(.semibold)
-                    RigaScelta("Tipo", MetodoPagamento.Tipo.allCases.map { ($0, $0.nome) }, $metodo.tipo)
+                    RigaScelta("Tipo", MetodoPagamento.Tipo.allCases.map { ($0, $0.nome) }, $metodo.tipo, simbolo: { $0.simbolo })
                     Toggle(isOn: Binding { metodo.scadenza != nil } set: { metodo.scadenza = $0 ? MeseCivile(libro.oggi).aggiungendo(12) : nil }) {
                         Text("Ha una scadenza").foregroundStyle(.testoSecondario)
                     }
@@ -290,6 +293,11 @@ private struct SchedaMetodo: View {
             }
             .elencoContabill()
             .navigationTitle(esiste ? "Metodo di pagamento" : "Nuovo metodo")
+            #if DEBUG
+            .navigationDestination(isPresented: .constant(Esempio.schermata == "tipo-metodo")) {
+                ElencoDiValori(titolo: "Tipo", voci: MetodoPagamento.Tipo.allCases.map { ($0, $0.nome) }, simbolo: { $0.simbolo }, scelta: $metodo.tipo)
+            }
+            #endif
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 BarraPannello(conferma: "Salva", attivo: !nome.isEmpty) {
