@@ -52,6 +52,7 @@ struct StoricoPrezziView: View {
             }
         }
         .elencoContabill()
+        .tastieraChiudibile()
         .navigationTitle(nome)
         .navigationBarTitleDisplayMode(.inline)
     }
