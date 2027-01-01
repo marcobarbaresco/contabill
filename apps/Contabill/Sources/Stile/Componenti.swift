@@ -179,7 +179,7 @@ struct Cifre: View {
             VStack(spacing: 8) {
                 ForEach(voci.indices, id: \.self) { numero in
                     HStack {
-                        etichetta(voci[numero])
+                        etichetta(voci[numero]).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         valore(voci[numero], .headline)
                     }
@@ -273,7 +273,8 @@ struct EtichettaCampo: View {
     var body: some View {
         HStack(spacing: 12) {
             if let bollo { bollo }
-            Text(titolo).foregroundStyle(.testoSecondario)
+            // Il separatore parte dal nome, anche se sotto c'è altro.
+            Text(titolo).foregroundStyle(.testoSecondario).alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
         }
     }
 }

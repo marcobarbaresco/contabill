@@ -386,8 +386,8 @@ struct ModuloView: View {
             } label: {
                 RigaTag(nomi: libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome), bollo: Bollo(Simbolo.tag, pagamento))
             }
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Bollo(Simbolo.note, pagamento).alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + 6 }
+            HStack(spacing: 12) {
+                Bollo(Simbolo.note, pagamento)
                 TextField("Note", text: $bozza.modulo.note, axis: .vertical).lineLimit(1...6).focused($fuoco, equals: .note)
             }
         }
@@ -433,12 +433,15 @@ struct ModuloView: View {
             if bozza.modulo.impegno != nil {
                 Toggle(isOn: $bozza.modulo.impegnoSiRinnova) { EtichettaCampo("L’impegno si rinnova", Bollo(Simbolo.abbonamenti, scadenze)) }
             }
-            LabeledContent {
-                TextField("https://", text: campo(\.modulo.paginaDisdetta, .pagina))
-                    .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
-                    .fontWeight(.semibold).multilineTextAlignment(.trailing).focused($fuoco, equals: .pagina)
-            } label: {
-                EtichettaCampo("Pagina per disdire", Bollo(Simbolo.pagina, scadenze))
+            // Un indirizzo è lungo: sta sotto il suo nome, non accanto.
+            HStack(spacing: 12) {
+                Bollo(Simbolo.pagina, scadenze)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Pagina per disdire").foregroundStyle(.testoSecondario)
+                    TextField("https://", text: campo(\.modulo.paginaDisdetta, .pagina))
+                        .keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        .fontWeight(.semibold).focused($fuoco, equals: .pagina)
+                }
             }
         } piede: {
             Text("Preavviso e impegno servono a calcolare entro quando disdire.")
