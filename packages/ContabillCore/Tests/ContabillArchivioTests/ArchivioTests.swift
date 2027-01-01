@@ -104,6 +104,29 @@ final class ArchivioTests: XCTestCase {
         XCTAssertEqual(try Archivio(percorso: percorso()).leggi(), nuovi)
     }
 
+    /// Un archivio con i metodi di prima: si ritrovano, e si possono collegare.
+    func testAggiornamentoDeiMetodiDiPagamento() throws {
+        let vecchio = try Database(percorso: percorso())
+        for versione in Schema.versioni.prefix(2) { try vecchio.esegui(versione) }
+        try vecchio.esegui("PRAGMA user_version = 2")
+        let carta = UUID(), paypal = UUID()
+        try vecchio.esegui("INSERT INTO metodo_pagamento VALUES (?, 'Carta', 'carta', '2029-05', 0, 0)", [.testo(carta.uuidString)])
+        try vecchio.esegui("INSERT INTO metodo_pagamento VALUES (?, 'PayPal', 'paypal', NULL, 0, 0)", [.testo(paypal.uuidString)])
+
+        let archivio = try Archivio(percorso: percorso())
+        let dati = try archivio.leggi()
+        XCTAssertEqual(dati.metodi[carta]?.scadenza, MeseCivile(anno: 2029, mese: 5))
+        XCTAssertEqual(dati.metodi.righe.compactMap(\.addebitaSu), [])
+
+        var nuovi = dati
+        nuovi.metodi.cambia(paypal, il: Date(timeIntervalSince1970: 1)) { $0.addebitaSu = carta }
+        try archivio.scrivi(da: dati, a: nuovi)
+        XCTAssertEqual(try Archivio(percorso: percorso()).leggi(), nuovi)
+        // Sostituire tutto l'archivio, come nel ripristino, funziona anche con un collegamento.
+        try archivio.scrivi(da: nuovi, a: Dati())
+        XCTAssertEqual(try archivio.leggi(), Dati())
+    }
+
     func testUnErroreNonLasciaNullaAMeta() throws {
         let archivio = try Archivio(percorso: percorso())
         let (dati, _) = Dati.esempio()

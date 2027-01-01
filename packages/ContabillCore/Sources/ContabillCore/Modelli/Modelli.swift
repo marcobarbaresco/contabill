@@ -94,17 +94,32 @@ public struct MetodoPagamento: Riga {
     public var tipo: Tipo
     /// Ultimo mese di validità della carta.
     public var scadenza: MeseCivile?
+    /// La carta o il conto su cui PayPal, Apple e simili prendono i soldi.
+    public var addebitaSu: UUID?
     public var aggiornato: Date
     public var eliminato: Bool
 
-    public init(id: UUID = UUID(), nome: String, tipo: Tipo = .carta, scadenza: MeseCivile? = nil,
+    public init(id: UUID = UUID(), nome: String, tipo: Tipo = .carta, scadenza: MeseCivile? = nil, addebitaSu: UUID? = nil,
                 aggiornato: Date = .distantPast, eliminato: Bool = false) {
         self.id = id
         self.nome = nome
         self.tipo = tipo
         self.scadenza = scadenza
+        self.addebitaSu = addebitaSu
         self.aggiornato = aggiornato
         self.eliminato = eliminato
+    }
+
+    /// Chi lascia il tipo di partenza ottiene comunque quello giusto, se il nome lo dice.
+    public var tipoRiconosciuto: Tipo { tipo == .carta ? Tipo(dalNome: nome) : tipo }
+
+    /// Vero per carte e conti: i soldi escono da lì. Gli altri possono appoggiarsi
+    /// a uno di questi, quindi il collegamento ha sempre un solo livello.
+    public var tieneISoldi: Bool {
+        switch tipoRiconosciuto {
+        case .carta, .conto: true
+        case .paypal, .apple, .altro: false
+        }
     }
 }
 

@@ -122,17 +122,6 @@
         }
       }
     },
-    "%@, scade a %@, %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@, expires in %2$@, %3$@"
-          }
-        }
-      }
-    },
     "%@: %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -753,6 +742,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apple Account"
+          }
+        }
+      }
+    },
+    "Addebita su" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Charges to"
+          }
+        }
+      }
+    },
+    "addebita su %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "charges to %@"
           }
         }
       }
@@ -3812,6 +3823,17 @@
         }
       }
     },
+    "Qui basta aggiornare il pagamento su %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "For these, just update the payment on %@."
+          }
+        }
+      }
+    },
     "Ricevuta" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3996,6 +4018,17 @@
         }
       }
     },
+    "scade a %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "expires in %@"
+          }
+        }
+      }
+    },
     "Scade a fine" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4113,6 +4146,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "If you don’t cancel by %1$@ you’ll pay %2$@ %3$@"
+          }
+        }
+      }
+    },
+    "Se quella carta scade, tra gli abbonamenti da aggiornare trovi anche quelli pagati da qui." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If that card expires, subscriptions paid through here will also be listed among those to update."
           }
         }
       }
@@ -4470,6 +4514,17 @@
                 }
               }
             }
+          }
+        }
+      }
+    },
+    "Tramite %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Through %@"
           }
         }
       }

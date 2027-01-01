@@ -3,7 +3,7 @@
 /// Una versione già pubblicata non si modifica più: se serve un cambiamento, se
 /// ne aggiunge un'altra in fondo.
 enum Schema {
-    static let versioni = [prima, seconda]
+    static let versioni = [prima, seconda, terza]
 
     /// Sette tabelle, più quelle che collegano i tag e le pause.
     private static let prima = """
@@ -109,5 +109,10 @@ enum Schema {
         ALTER TABLE abbonamento ADD COLUMN avviso_unita TEXT NOT NULL DEFAULT 'giorno';
         UPDATE abbonamento SET preavviso = preavviso / 7, preavviso_unita = 'settimana' WHERE preavviso IN (7, 14);
         UPDATE abbonamento SET avviso = avviso / 7, avviso_unita = 'settimana' WHERE avviso IN (7, 14);
+        """
+
+    /// PayPal, Apple e simili possono addebitare su una carta o su un conto.
+    private static let terza = """
+        ALTER TABLE metodo_pagamento ADD COLUMN addebita_su TEXT REFERENCES metodo_pagamento(id);
         """
 }

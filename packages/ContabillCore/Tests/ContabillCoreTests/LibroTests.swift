@@ -309,4 +309,107 @@ final class MetodiTests: XCTestCase {
                                                       ("Visa 1234", .carta), ("Sconto Oro", .carta), ("Contanti", .altro), ("", .carta)]
         for (nome, tipo) in casi { XCTAssertEqual(MetodoPagamento.Tipo(dalNome: nome), tipo, nome) }
     }
+
+    // MARK: Metodi collegati
+
+    private let oggi = Momento("2026-12-31")
+
+    /// Due carte, PayPal che addebita sulla prima, e un abbonamento per ciascuna delle due vie.
+    private func archivio() -> (dati: Dati, carta: UUID, nuova: UUID, paypal: UUID, diretto: UUID, tramite: UUID) {
+        var dati = Dati()
+        let carta = MetodoPagamento(nome: "Carta blu", scadenza: MeseCivile(anno: 2027, mese: 1)), nuova = MetodoPagamento(nome: "Carta verde")
+        let paypal = MetodoPagamento(nome: "PayPal", tipo: .paypal, addebitaSu: carta.id)
+        for metodo in [carta, nuova, paypal] { dati.salva(metodo: metodo, oggi) }
+        let diretto = dati.aggiungi(.prova("Diretto", dal: "2026-12-01") { $0.metodo = carta.id }, oggi).abbonamento
+        let tramite = dati.aggiungi(.prova("Tramite", dal: "2026-12-02") { $0.metodo = paypal.id }, oggi).abbonamento
+        return (dati, carta.id, nuova.id, paypal.id, diretto, tramite)
+    }
+
+    func testLaCartaContaAncheGliAbbonamentiTramitePayPal() {
+        let prova = archivio()
+        let libro = Libro(prova.dati, oggi: oggi.oggi)
+        XCTAssertEqual(libro.metodiCollegati(a: prova.carta).map(\.id), [prova.paypal])
+        XCTAssertEqual(libro.abbonamentiAperti(con: prova.carta).map(\.id), [prova.diretto])
+        XCTAssertEqual(libro.abbonamentiAddebitati(su: prova.carta).map(\.id), [prova.diretto, prova.tramite])
+        XCTAssertEqual(libro.abbonamentiAddebitati(su: prova.paypal).map(\.id), [prova.tramite])
+        XCTAssertEqual(libro.daControllare().last, .carta(metodo: prova.carta, scade: MeseCivile(anno: 2027, mese: 1)!, abbonamenti: 2))
+    }
+
+    /// Anche se nessuno la usa direttamente, la carta dietro PayPal va segnalata.
+    func testLaCartaSiSegnalaAncheConISoliAbbonamentiTramitePayPal() {
+        var prova = archivio()
+        prova.dati.abbonamenti.cambia(prova.diretto, il: oggi.adesso) { $0.metodo = prova.nuova }
+        XCTAssertEqual(Libro(prova.dati, oggi: oggi.oggi).daControllare().last,
+                       .carta(metodo: prova.carta, scade: MeseCivile(anno: 2027, mese: 1)!, abbonamenti: 1))
+    }
+
+    func testSpostandoTuttoSiRicollegaAnchePayPal() {
+        var (dati, carta, nuova, paypal, diretto, tramite) = archivio()
+        let pagati = dati.addebiti
+        dati.sposta(metodo: carta, su: nuova, oggi)
+        XCTAssertEqual(dati.abbonamenti[diretto]?.metodo, nuova)
+        XCTAssertEqual(dati.abbonamenti[tramite]?.metodo, paypal, "Si paga sempre con PayPal")
+        XCTAssertEqual(dati.metodi[paypal]?.addebitaSu, nuova)
+        XCTAssertEqual(dati.addebiti, pagati, "Il passato non cambia")
+        XCTAssertEqual(Libro(dati, oggi: oggi.oggi).abbonamentiAddebitati(su: carta).count, 0)
+
+        // Su PayPal passano gli abbonamenti, ma PayPal non può addebitare su sé stesso.
+        dati.sposta(metodo: nuova, su: paypal, oggi)
+        XCTAssertEqual(dati.abbonamenti[diretto]?.metodo, paypal)
+        XCTAssertEqual(dati.metodi[paypal]?.addebitaSu, nuova)
+    }
+
+    func testEliminandoLaCartaPayPalPassaAlSostituto() {
+        let prova = archivio()
+        for (sostituto, atteso) in [(prova.nuova, prova.nuova), (prova.paypal, nil), (nil, nil)] as [(UUID?, UUID?)] {
+            var dati = prova.dati
+            dati.elimina(metodo: prova.carta, sostituendoCon: sostituto, oggi)
+            XCTAssertEqual(dati.metodi[prova.paypal]?.addebitaSu, atteso)
+            XCTAssertEqual(dati.abbonamenti[prova.diretto]?.metodo, sostituto)
+            XCTAssertEqual(dati.abbonamenti[prova.tramite]?.metodo, prova.paypal)
+        }
+    }
+
+    func testIlCollegamentoHaUnSoloLivello() {
+        var (dati, carta, nuova, paypal, _, _) = archivio()
+        // Un metodo che non tiene i soldi non può stare dietro a un altro.
+        let apple = MetodoPagamento(nome: "Apple", tipo: .apple, addebitaSu: paypal)
+        dati.salva(metodo: apple, oggi)
+        XCTAssertNil(dati.metodi[apple.id]?.addebitaSu)
+        // Una carta non addebita su un'altra.
+        var verde = dati.metodi[nuova]!
+        verde.addebitaSu = carta
+        dati.salva(metodo: verde, oggi)
+        XCTAssertNil(dati.metodi[nuova]?.addebitaSu)
+        // Se la carta diventa un'altra cosa, PayPal resta senza collegamento.
+        var blu = dati.metodi[carta]!
+        blu.tipo = .altro
+        dati.salva(metodo: blu, oggi)
+        XCTAssertNil(dati.metodi[paypal]?.addebitaSu)
+    }
+
+    /// Chi scrive «PayPal» e lascia il tipo di partenza può collegarlo lo stesso.
+    func testIlNomeBastaPerCollegare() {
+        var (dati, carta, _, _, _, _) = archivio()
+        let altro = MetodoPagamento(nome: "PayPal di casa", addebitaSu: carta)
+        dati.salva(metodo: altro, oggi)
+        XCTAssertEqual(dati.metodi[altro.id]?.addebitaSu, carta)
+    }
+
+    func testLaCopiaConservaIlCollegamento() throws {
+        let prova = archivio()
+        let file = try CopiaDiSicurezza(prova.dati, creata: oggi.adesso).file()
+        XCTAssertEqual(try CopiaDiSicurezza(file: file).dati, prova.dati)
+
+        // Una copia di prima non ha il campo: si apre, senza collegamento.
+        let vecchia = String(decoding: file, as: UTF8.self).split(separator: "\n").filter { !$0.contains("addebitaSu") }.joined(separator: "\n")
+        let riletti = try CopiaDiSicurezza(file: Data(vecchia.utf8)).dati
+        XCTAssertEqual(riletti.metodi.quante, 3)
+        XCTAssertNil(riletti.metodi[prova.paypal]?.addebitaSu)
+
+        // Un collegamento verso una carta che non c'è si toglie.
+        var rotti = prova.dati
+        rotti.metodi.togli(prova.carta)
+        XCTAssertNil(rotti.senzaOrfani.metodi[prova.paypal]?.addebitaSu)
+    }
 }

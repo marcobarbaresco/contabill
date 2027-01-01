@@ -74,12 +74,13 @@ extension Tag: RigaSQL {
 
 extension MetodoPagamento: RigaSQL {
     static let tabella = "metodo_pagamento"
-    static let colonne = ["nome", "tipo", "scadenza"]
-    var valori: [Valore] { [.testo(nome), .testo(tipo.rawValue), Valore(scadenza?.iso)] }
+    static let colonne = ["nome", "tipo", "scadenza", "addebita_su"]
+    var valori: [Valore] { [.testo(nome), .testo(tipo.rawValue), Valore(scadenza?.iso), Valore(addebitaSu?.uuidString)] }
 
     init(id: UUID, _ riga: Lettura, aggiornato: Date, eliminato: Bool) throws {
         self.init(id: id, nome: riga.stringa(0), tipo: Tipo(rawValue: riga.stringa(1)) ?? .altro,
-                  scadenza: riga.testo(2).flatMap(MeseCivile.init(iso:)), aggiornato: aggiornato, eliminato: eliminato)
+                  scadenza: riga.testo(2).flatMap(MeseCivile.init(iso:)), addebitaSu: riga.id(3),
+                  aggiornato: aggiornato, eliminato: eliminato)
     }
 }
 
