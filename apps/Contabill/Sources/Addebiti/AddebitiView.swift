@@ -78,7 +78,7 @@ struct AddebitiView: View {
                 }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            ToolbarItem(placement: .topBarTrailing) { PulsanteAggiungi() }
+            BarraAggiungi(sezione: .addebiti)
         }
     }
 

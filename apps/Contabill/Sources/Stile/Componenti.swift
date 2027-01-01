@@ -9,7 +9,7 @@ extension View {
 
     /// Un testo grande con cifre: larghezza fissa e, se serve, un po' più piccolo.
     func cifra(_ colore: Color = .testo) -> some View {
-        monospacedDigit().foregroundStyle(colore).minimumScaleFactor(0.6).lineLimit(1)
+        monospacedDigit().foregroundStyle(colore).minimumScaleFactor(0.6).lineLimit(1).contentTransition(.numericText())
     }
 }
 
@@ -108,6 +108,7 @@ struct Intestazione: View {
                 }
             }
             .padding(.vertical, 6)
+            .scorrono([cifra] + cifre.map(\.valore))
             .selectionDisabled()
         }
     }
@@ -187,6 +188,7 @@ struct Cifre: View {
                 }
             }
         }
+        .scorrono(voci.map(\.valore))
     }
 
     private func inFila(_ carattere: Font) -> some View {
@@ -206,7 +208,7 @@ struct Cifre: View {
     }
 
     private func valore(_ voce: Cifra, _ carattere: Font) -> some View {
-        Text(voce.valore).font(carattere).monospacedDigit().foregroundStyle(colore ?? voce.colore)
+        Text(voce.valore).font(carattere).monospacedDigit().foregroundStyle(colore ?? voce.colore).contentTransition(.numericText())
     }
 
     private func etichetta(_ voce: Cifra) -> some View {
@@ -421,9 +423,10 @@ extension ButtonStyle where Self == StileTenue {
 struct PulsanteAggiungi: View {
     @Environment(Navigazione.self) private var navigazione
     @Environment(\.suAccentoFisso) private var colore
+    let sezione: Sezione
 
     var body: some View {
-        Button { navigazione.pannello = .nuovo(frase: "") } label: {
+        Button { navigazione.pannello = .nuovo(frase: "", da: sezione) } label: {
             Image(systemName: Simbolo.aggiungi).foregroundStyle(colore)
         }
         .buttonStyle(.glassProminent)

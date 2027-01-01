@@ -30,7 +30,7 @@ struct RiepilogoView: View {
                 Button("Impostazioni", systemImage: Simbolo.impostazioni) { navigazione.apri(.impostazioni) }
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
-            ToolbarItem(placement: .topBarTrailing) { PulsanteAggiungi() }
+            BarraAggiungi(sezione: .riepilogo)
         }
     }
 }
@@ -103,7 +103,7 @@ struct CifraGrande: View {
     @ScaledMetric(relativeTo: .largeTitle) private var misura: CGFloat = 42
 
     var body: some View {
-        Text(testo).font(.system(size: misura, weight: .bold)).tracking(-0.8).cifra(colore)
+        Text(testo).font(.system(size: misura, weight: .bold)).tracking(-0.8).cifra(colore).scorrono([testo])
     }
 }
 
@@ -201,13 +201,12 @@ private struct RinnoviVicini: View {
         if !rinnovi.isEmpty {
             Riquadro(Text("Prossimi rinnovi")) {
                 ForEach(rinnovi) { voce in
-                    NavigationLink(value: Destinazione.servizio(voce.servizio.id)) {
+                    RigaCheApre(voce.servizio.id, da: Riga(.rinnovi, voce.id)) {
                         RigaServizio(nome: voce.servizio.nome, tinta: libro.categoria(di: voce.servizio.id)?.tinta,
                                      dettaglio: dettaglio(voce), urgente: voce.termineVicino != nil) {
                             ImportoConNota(importo: voce.costo?.euro.testo ?? "")
                         }
                     }
-                    .navigationLinkIndicatorVisibility(.hidden)
                 }
             }
         }

@@ -345,8 +345,7 @@ struct AbbonamentiDelMetodo: View {
             if !voci.isEmpty {
                 Riquadro {
                     ForEach(voci) { voce in
-                        NavigationLink(value: Destinazione.servizio(voce.servizio.id)) { RigaAbbonamento(voce: voce, libro: libro) }
-                            .navigationLinkIndicatorVisibility(.hidden)
+                        RigaCheApre(voce.servizio.id, da: Riga(.metodo, voce.id)) { RigaAbbonamento(voce: voce, libro: libro) }
                     }
                 } piede: {
                     Text("Aggiorna la carta sul sito di ogni servizio, poi spostali qui sotto.")

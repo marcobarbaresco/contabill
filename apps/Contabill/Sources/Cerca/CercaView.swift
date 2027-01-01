@@ -72,12 +72,11 @@ struct CercaView: View {
             Riquadro(Text("Servizi")) {
                 ForEach(esito.servizi) { servizio in
                     let speso = libro.scheda(servizio.id)?.speso.addebitato ?? .zero
-                    NavigationLink(value: Destinazione.servizio(servizio.id)) {
+                    RigaCheApre(servizio.id, da: Riga(.ricerca, servizio.id)) {
                         RigaServizio(nome: servizio.nome, tinta: libro.categoria(di: servizio.id)?.tinta, dettaglio: libro.categoria(di: servizio.id)?.nome ?? "") {
                             ImportoConNota(importo: speso.testo, nota: String(localized: "da sempre"))
                         }
                     }
-                    .navigationLinkIndicatorVisibility(.hidden)
                 }
             }
         }
