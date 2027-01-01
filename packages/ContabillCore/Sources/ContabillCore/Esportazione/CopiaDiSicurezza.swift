@@ -52,6 +52,10 @@ extension Dati {
     /// mano non deve impedire di recuperare tutto il resto.
     public var senzaOrfani: Dati {
         var esito = self
+        for var riga in metodi.tutte.values {
+            if let altro = riga.addebitaSu, altro == riga.id || metodi.tutte[altro] == nil { riga.addebitaSu = nil }
+            esito.metodi.sostituisci(riga)
+        }
         for var riga in servizi.tutte.values {
             if let categoria = riga.categoria, categorie.tutte[categoria] == nil { riga.categoria = nil }
             riga.tag = riga.tag.filter { tag.tutte[$0] != nil }

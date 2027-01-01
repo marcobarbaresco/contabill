@@ -54,6 +54,39 @@ extension Dati {
         }
     }
 
+    // MARK: Metodi di pagamento
+
+    /// Salva un metodo, nuovo o cambiato, e scioglie i collegamenti che non valgono più.
+    public mutating func salva(metodo: MetodoPagamento, _ quando: Momento) {
+        var nuovo = metodo
+        if nuovo.tieneISoldi || metodi[nuovo.addebitaSu]?.tieneISoldi != true { nuovo.addebitaSu = nil }
+        metodi.metti(nuovo, il: quando.adesso)
+        // Una carta diventata PayPal non può più avere altri metodi dietro di sé.
+        if !nuovo.tieneISoldi { ricollega(da: nuovo.id, a: nil, quando) }
+    }
+
+    /// Sposta su un altro metodo gli abbonamenti aperti e i metodi che addebitano su questo.
+    ///
+    /// Se l'altro non è una carta né un conto, i metodi collegati restano dove sono.
+    public mutating func sposta(metodo: UUID, su altro: UUID, _ quando: Momento) {
+        guard metodo != altro else { return }
+        spostaAbbonamenti(da: metodo, a: altro, quando)
+        if metodi[altro]?.tieneISoldi == true { ricollega(da: metodo, a: altro, quando) }
+    }
+
+    private mutating func spostaAbbonamenti(da metodo: UUID, a altro: UUID?, _ quando: Momento) {
+        for abbonamento in abbonamenti.righe where abbonamento.metodo == metodo {
+            if case .terminato = abbonamento.stato(oggi: quando.oggi) { continue }
+            abbonamenti.cambia(abbonamento.id, il: quando.adesso) { $0.metodo = altro }
+        }
+    }
+
+    private mutating func ricollega(da metodo: UUID, a altro: UUID?, _ quando: Momento) {
+        for collegato in metodi.righe where collegato.addebitaSu == metodo {
+            metodi.cambia(collegato.id, il: quando.adesso) { $0.addebitaSu = altro }
+        }
+    }
+
     // MARK: Eliminazione
 
     /// I servizi della categoria passano a un'altra.
@@ -73,13 +106,12 @@ extension Dati {
         tag.elimina(id, il: quando.adesso)
     }
 
-    /// Gli abbonamenti aperti passano all'altro metodo, se indicato. Lo storico
-    /// continua a mostrare quello eliminato.
+    /// Gli abbonamenti aperti passano all'altro metodo, se indicato, e così i metodi
+    /// collegati, se l'altro è una carta o un conto. Lo storico continua a mostrare
+    /// quello eliminato.
     public mutating func elimina(metodo: UUID, sostituendoCon altro: UUID?, _ quando: Momento) {
-        for abbonamento in abbonamenti.righe where abbonamento.metodo == metodo {
-            if case .terminato = abbonamento.stato(oggi: quando.oggi) { continue }
-            abbonamenti.cambia(abbonamento.id, il: quando.adesso) { $0.metodo = altro }
-        }
+        spostaAbbonamenti(da: metodo, a: altro, quando)
+        ricollega(da: metodo, a: metodi[altro]?.tieneISoldi == true ? altro : nil, quando)
         metodi.elimina(metodo, il: quando.adesso)
     }
 }

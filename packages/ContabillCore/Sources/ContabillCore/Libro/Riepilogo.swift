@@ -107,13 +107,24 @@ extension Libro {
 
         for metodo in metodi {
             guard let scade = metodo.scadenza, scade.ultimo <= oggi.aggiungendo(giorni: 45) else { continue }
-            let quanti = abbonamentiAperti(con: metodo.id).count
+            let quanti = abbonamentiAddebitati(su: metodo.id).count
             if quanti > 0 { controlli.append(.carta(metodo: metodo.id, scade: scade, abbonamenti: quanti)) }
         }
         return controlli
     }
 
-    /// Gli abbonamenti che si pagano, o si pagheranno, con quel metodo.
+    /// I metodi, come PayPal, che prendono i soldi da quella carta o da quel conto.
+    public func metodiCollegati(a metodo: UUID) -> [MetodoPagamento] {
+        metodi.filter { $0.addebitaSu == metodo && $0.id != metodo }
+    }
+
+    /// Gli abbonamenti che finiscono su quel metodo, direttamente o tramite uno collegato.
+    public func abbonamentiAddebitati(su metodo: UUID) -> [VoceAbbonamento] {
+        abbonamentiAperti(con: metodo) + metodiCollegati(a: metodo).flatMap { abbonamentiAperti(con: $0.id) }
+    }
+
+    /// Gli abbonamenti che si pagano, o si pagheranno, con quel metodo, senza quelli
+    /// che ci arrivano tramite un altro.
     public func abbonamentiAperti(con metodo: UUID) -> [VoceAbbonamento] {
         dati.abbonamenti.righe
             .filter { $0.metodo == metodo && $0.attivoFino == nil }

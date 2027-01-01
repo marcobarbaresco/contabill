@@ -20,6 +20,11 @@ enum Esempio {
     static let quando = archivio.quando
     static var dati: Dati { schermata == "vuota" ? Dati() : archivio.dati }
 
+    private static func metodo(_ tipo: MetodoPagamento.Tipo) -> MetodoPagamento? { dati.metodi.righe.first { $0.tipo == tipo } }
+
+    /// Il metodo di cui fotografare la scheda.
+    static var metodoAperto: MetodoPagamento? { schermata == "scheda-metodo" ? metodo(.paypal) : nil }
+
     /// Apre la schermata e, quando è ferma, lo scrive in uscita per lo script.
     static func apri(in navigazione: Navigazione, _ modello: Modello) async {
         if argomenti.contains("-prova-salvataggio") { salvaProva(modello) }
@@ -54,6 +59,8 @@ enum Esempio {
         case "avvisi": navigazione.apri(.avvisi)
         case "copie": navigazione.apri(.copie)
         case "widget": navigazione.widget = true
+        case "metodo": if let carta = dati.metodi[metodo(.paypal)?.addebitaSu] { navigazione.apri(.metodo(carta.id)) }
+        case "scheda-metodo": navigazione.apri(.metodi)
         default: break
         }
 

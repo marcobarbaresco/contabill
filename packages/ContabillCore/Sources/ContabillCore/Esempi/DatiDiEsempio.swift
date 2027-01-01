@@ -15,8 +15,10 @@ extension Dati {
 
         let carta = MetodoPagamento(nome: "Carta", scadenza: MeseCivile(anno: 2029, mese: 5))
         let conto = MetodoPagamento(nome: "Conto corrente", tipo: .conto)
+        let paypal = MetodoPagamento(nome: "PayPal", tipo: .paypal, addebitaSu: carta.id)
         dati.metodi.metti(carta, il: inizio.adesso)
         dati.metodi.metti(conto, il: inizio.adesso)
+        dati.metodi.metti(paypal, il: inizio.adesso)
         let famiglia = dati.tag(chiamato: "famiglia", inizio)!
         let streaming = dati.tag(chiamato: "streaming", inizio)!
         let lavoro = dati.tag(chiamato: "lavoro", inizio)!
@@ -40,7 +42,7 @@ extension Dati {
         let netflix = nuovo("Netflix", 12_99, dal: "2024-03-03", .intrattenimento, tag: [famiglia, streaming],
                             pagina: "https://www.netflix.com/cancelplan")
         dati.cambiaPrezzo(di: netflix, a: Costo(Euro(13_99)), dal: g("2025-10-03"), oggi)
-        nuovo("Spotify", 11_99, dal: "2025-01-12", .intrattenimento, tag: [streaming])
+        nuovo("Spotify", 11_99, dal: "2025-01-12", .intrattenimento, metodo: paypal.id, tag: [streaming])
         let disney = nuovo("Disney+", 10_99, dal: "2026-06-15", .intrattenimento, tag: [streaming])
         dati.disdici(disney, attivoFino: g("2027-01-15"), oggi)
         nuovo("Audible", 9_99, dal: "2026-12-05", .intrattenimento, prova: "2027-01-05")

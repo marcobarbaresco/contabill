@@ -186,7 +186,11 @@ struct TagView: View {
 
 struct MetodiView: View {
     @Environment(Modello.self) private var modello
+    #if DEBUG
+    @State private var aperto = Esempio.metodoAperto
+    #else
     @State private var aperto: MetodoPagamento?
+    #endif
 
     var body: some View {
         let libro = modello.libro
@@ -230,9 +234,12 @@ struct MetodiView: View {
     }
 
     private func dettaglio(_ metodo: MetodoPagamento) -> String {
-        let abbonamenti = String(localized: "\(modello.libro.abbonamentiAperti(con: metodo.id).count) abbonamenti")
-        guard let scadenza = metodo.scadenza else { return "\(metodo.tipo.nome), \(abbonamenti)" }
-        return String(localized: "\(metodo.tipo.nome), scade a \(scadenza.primo.meseAnno), \(abbonamenti)")
+        let libro = modello.libro
+        var parti = [metodo.tipo.nome]
+        if let scadenza = metodo.scadenza { parti.append(String(localized: "scade a \(scadenza.primo.meseAnno)")) }
+        if let carta = libro.dati.metodi[metodo.addebitaSu] { parti.append(String(localized: "addebita su \(carta.nome)")) }
+        parti.append(String(localized: "\(libro.abbonamentiAddebitati(su: metodo.id).count) abbonamenti"))
+        return parti.joined(separator: ", ")
     }
 }
 
@@ -248,7 +255,9 @@ private struct SchedaMetodo: View {
     var body: some View {
         let libro = modello.libro
         let esiste = libro.dati.metodi[metodo.id] != nil
-        let abbonamenti = libro.abbonamentiAperti(con: metodo.id)
+        let abbonamenti = libro.abbonamentiAddebitati(su: metodo.id)
+        let carte = metodo.tieneISoldi ? [] : libro.metodi.filter { $0.tieneISoldi && $0.id != metodo.id }
+        let scelte: [(UUID?, String)] = [(nil, String(localized: "Non indicato"))] + carte.map { ($0.id, $0.nome) }
         NavigationStack {
             List {
                 Riquadro {
@@ -260,6 +269,13 @@ private struct SchedaMetodo: View {
                     if let scadenza = metodo.scadenza { SceltaMese(mese: Binding { scadenza } set: { metodo.scadenza = $0 }, daAnno: min(scadenza.anno, libro.oggi.anno)) }
                 } piede: {
                     Text("Per esempio il nome della banca o le ultime cifre della carta. Non serve il numero intero.")
+                }
+                if !carte.isEmpty {
+                    Riquadro {
+                        RigaScelta("Addebita su", scelte, $metodo.addebitaSu, vuoto: String(localized: "Non indicato"))
+                    } piede: {
+                        Text("Se quella carta scade, tra gli abbonamenti da aggiornare trovi anche quelli pagati da qui.")
+                    }
                 }
                 if !abbonamenti.isEmpty {
                     Riquadro {
@@ -295,7 +311,7 @@ private struct SchedaMetodo: View {
                 BarraPannello(conferma: "Salva", attivo: !nome.isEmpty) {
                     var pulito = metodo
                     pulito.nome = nome
-                    let fatto: Void? = modello.esegui { $0.metodi.metti(pulito, il: $1.adesso) }
+                    let fatto: Void? = modello.esegui { $0.salva(metodo: pulito, $1) }
                     if fatto != nil { chiudi() }
                 }
             }
@@ -333,7 +349,8 @@ private struct SceltaMese: View {
     }
 }
 
-/// Gli abbonamenti ancora aperti pagati con un metodo: serve quando la carta cambia.
+/// Gli abbonamenti ancora aperti che finiscono su un metodo, anche tramite uno collegato:
+/// serve quando la carta cambia.
 struct AbbonamentiDelMetodo: View {
     @Environment(Modello.self) private var modello
     let id: UUID
@@ -341,6 +358,8 @@ struct AbbonamentiDelMetodo: View {
     var body: some View {
         let libro = modello.libro
         let voci = libro.abbonamentiAperti(con: id)
+        let collegati = libro.metodiCollegati(a: id)
+        let tutti = libro.abbonamentiAddebitati(su: id)
         List {
             if !voci.isEmpty {
                 Riquadro {
@@ -350,21 +369,34 @@ struct AbbonamentiDelMetodo: View {
                 } piede: {
                     Text("Aggiorna la carta sul sito di ogni servizio, poi spostali qui sotto.")
                 }
-                let altri = libro.metodi.filter { $0.id != id }
-                if !altri.isEmpty {
-                    Riquadro {
-                        Menu("Sposta tutti su un altro metodo") {
-                            ForEach(altri) { altro in
-                                Button(altro.nome) { withAnimation { modello.esegui { $0.assegna(metodo: altro.id, a: voci.map(\.servizio.id), $1) } } }
-                            }
+            }
+            ForEach(collegati) { collegato in
+                let sue = libro.abbonamentiAperti(con: collegato.id)
+                if !sue.isEmpty {
+                    Riquadro(Text("Tramite \(collegato.nome)")) {
+                        ForEach(sue) { voce in
+                            RigaCheApre(voce.servizio.id, da: Riga(.metodo, voce.id)) { RigaAbbonamento(voce: voce, libro: libro) }
                         }
-                        .azione()
+                    } piede: {
+                        Text("Qui basta aggiornare il pagamento su \(collegato.nome).")
                     }
+                }
+            }
+            // Un metodo collegato può passare solo a una carta o a un conto.
+            let altri = libro.metodi.filter { $0.id != id && (!voci.isEmpty || $0.tieneISoldi) }
+            if !tutti.isEmpty, !altri.isEmpty {
+                Riquadro {
+                    Menu("Sposta tutti su un altro metodo") {
+                        ForEach(altri) { altro in
+                            Button(altro.nome) { withAnimation { modello.esegui { $0.sposta(metodo: id, su: altro.id, $1) } } }
+                        }
+                    }
+                    .azione()
                 }
             }
         }
         .elencoContabill()
-        .overlay { if voci.isEmpty { ContentUnavailableView("Nessun abbonamento con questo metodo", systemImage: Simbolo.metodi).foregroundStyle(.testo) } }
+        .overlay { if tutti.isEmpty { ContentUnavailableView("Nessun abbonamento con questo metodo", systemImage: Simbolo.metodi).foregroundStyle(.testo) } }
         .navigationTitle(libro.nomeMetodo(id) ?? "")
         .navigationBarTitleDisplayMode(.inline)
     }

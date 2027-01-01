@@ -268,7 +268,7 @@ struct SceltaMetodo: View {
                 }
                 NuovaVoce(suggerimento: "Nuovo metodo") { nome in
                     let nuovo = MetodoPagamento(nome: nome, tipo: .init(dalNome: nome))
-                    let fatto: Void? = modello.esegui { $0.metodi.metti(nuovo, il: $1.adesso) }
+                    let fatto: Void? = modello.esegui { $0.salva(metodo: nuovo, $1) }
                     if fatto != nil { scegli(nuovo.id) }
                 }
             } piede: {

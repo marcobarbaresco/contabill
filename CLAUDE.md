@@ -52,6 +52,9 @@ numero o una data sta in `ContabillCore` e ha un test.
 - Un annuale conta per intero nel mese in cui si paga.
 - In valuta estera vale l'importo in euro addebitato; il prezzo originale resta.
 - Un rimborso è un addebito negativo. Un addebito può dividersi tra più servizi.
+- PayPal, Apple e simili possono addebitare su una carta o su un conto (`addebitaSu`), mai su
+  un altro metodo collegato. L'addebito resta pagato con PayPal. Un metodo si salva solo con
+  `salva(metodo:)`, che scioglie i collegamenti non validi.
 - Importi in centesimi interi con la valuta. Date senza ora né fuso orario.
 - Un rinnovo del 31 cade a fine mese in quelli corti, poi torna al 31.
 - Avvisi e preavvisi tengono la loro unità (`Durata`): un mese non è 30 giorni. Le ore si
