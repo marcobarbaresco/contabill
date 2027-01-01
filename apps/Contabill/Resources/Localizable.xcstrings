@@ -3114,17 +3114,6 @@
         }
       }
     },
-    "Oppure parti da una ricevuta" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Or start from a receipt"
-          }
-        }
-      }
-    },
     "Ora degli avvisi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3675,6 +3664,17 @@
         }
       }
     },
+    "Ricevuta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Receipt"
+          }
+        }
+      }
+    },
     "Ricostruisco %lld addebiti passati, da confermare." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3859,13 +3859,13 @@
         }
       }
     },
-    "Scansiona" : {
+    "Scansiona un foglio" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan"
+            "value" : "Scan a document"
           }
         }
       }
@@ -3925,13 +3925,13 @@
         }
       }
     },
-    "Scegli una foto" : {
+    "Scegli un’immagine" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose a photo"
+            "value" : "Choose an image"
           }
         }
       }

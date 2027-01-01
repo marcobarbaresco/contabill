@@ -138,47 +138,47 @@ struct ModuloView: View {
                         frase = nuova.replacingOccurrences(of: "\n", with: " ")
                         fuoco = nil
                     }
-                if let esito {
-                    HStack(spacing: 8) {
-                        if lettura == .inCorso { ProgressView().controlSize(.small) }
-                        Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) {
+                        testoEsito
+                        Spacer(minLength: 0)
+                        menuRicevuta
+                    }
+                    VStack(alignment: .leading, spacing: 8) {
+                        testoEsito
+                        menuRicevuta
                     }
                 }
             }
             .padding(.vertical, 4)
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Oppure parti da una ricevuta").font(.subheadline).foregroundStyle(.testoSecondario)
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 10) { ingressiRicevuta }
-                    VStack(spacing: 10) { ingressiRicevuta }
-                }
-            }
-            .padding(.vertical, 6)
         }
     }
 
-    @ViewBuilder private var ingressiRicevuta: some View {
-        if Scanner.disponibile { ingresso("Scansiona", Simbolo.scansiona) { scansiona = true } }
-        ingresso("Scegli una foto", Simbolo.foto) { scegliFoto = true }
+    private var testoEsito: some View {
+        Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
     }
 
-    private func ingresso(_ titolo: LocalizedStringKey, _ simbolo: String, _ azione: @escaping () -> Void) -> some View {
-        Button(action: azione) {
+    private var menuRicevuta: some View {
+        Menu {
+            if Scanner.disponibile { Button("Scansiona un foglio", systemImage: Simbolo.scansiona) { scansiona = true } }
+            Button("Scegli un’immagine", systemImage: Simbolo.foto) { scegliFoto = true }
+        } label: {
             // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
             HStack(spacing: 8) {
-                Image(systemName: simbolo).font(.title3).accessibilityHidden(true)
-                Text(titolo).lineLimit(1).fixedSize()
+                Image(systemName: Simbolo.ricevuta).font(.title3).accessibilityHidden(true)
+                Text("Ricevuta")
             }
         }
+        .menuStyle(.button)
         .buttonStyle(StileIngresso())
         .disabled(lettura == .inCorso)
     }
 
-    private var esito: LocalizedStringKey? {
+    private var esito: LocalizedStringKey {
         switch lettura {
         case .inCorso: "Sto leggendo…"
         case .senzaEsito: "Non ho trovato prezzo o servizio. Compila i campi qui sotto."
-        case .ferma: compilati > 0 ? "\(compilati) campi compilati, controllali" : nil
+        case .ferma: compilati > 0 ? "\(compilati) campi compilati, controllali" : ""
         }
     }
 

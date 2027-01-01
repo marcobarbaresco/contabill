@@ -32,6 +32,7 @@ nonisolated enum Simbolo {
     static let rimborso = "arrow.down.left.circle"
     static let pagina = "safari"
 
+    static let ricevuta = "camera"
     static let scansiona = "doc.viewfinder"
     static let foto = "photo"
 
@@ -50,7 +51,7 @@ nonisolated enum Simbolo {
 
     static let tutti = [
         riepilogo, abbonamenti, addebiti, cerca, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
-        modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, scansiona, foto,
+        modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, ricevuta, scansiona, foto,
         categorie, tag, metodi, conto, borsellino, telefono, altroMetodo, avvisi, blocco, copie, attenzione, lucchetto,
     ]
 }

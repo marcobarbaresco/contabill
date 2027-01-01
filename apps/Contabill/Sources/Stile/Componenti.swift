@@ -88,22 +88,27 @@ struct Testata<Contenuto: View>: View {
     }
 }
 
-/// Una cifra grande in cima a un elenco, con la sua spiegazione e ciò che la compone.
+/// La scheda in cima a un elenco: la cifra più importante e, sotto, ciò che la compone.
 struct Intestazione: View {
     let cifra: String
     let nota: String
     var cifre: [Cifra] = []
 
     var body: some View {
-        Testata {
-            VStack(alignment: .leading, spacing: 12) {
+        Riquadro {
+            VStack(alignment: .leading, spacing: 14) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(cifra).font(.title.bold()).cifra(.dato)
                     Text(nota).font(.subheadline).foregroundStyle(.testoSecondario)
                 }
                 .accessibilityElement(children: .combine)
-                if !cifre.isEmpty { Cifre(cifre) }
+                if !cifre.isEmpty {
+                    BarraParti(voci: cifre)
+                    Cifre(cifre)
+                }
             }
+            .padding(.vertical, 6)
+            .selectionDisabled()
         }
     }
 }
@@ -112,10 +117,15 @@ struct Intestazione: View {
 struct Cifra {
     let etichetta: Text
     let valore: String
+    var colore: Color = .testo
+    /// Il colore che la ritrova nella barra, e quanto è lunga la sua parte.
+    var parte: (colore: Color, peso: Int)?
 
-    init(_ etichetta: LocalizedStringKey, _ valore: String) {
+    init(_ etichetta: LocalizedStringKey, _ valore: String, colore: Color = .testo, parte: (colore: Color, peso: Int)? = nil) {
         self.etichetta = Text(etichetta)
         self.valore = valore
+        self.colore = colore
+        self.parte = parte
     }
 
     init(verbatim etichetta: String, _ valore: String) {
@@ -124,13 +134,39 @@ struct Cifra {
     }
 }
 
+/// Di quali parti è fatto un totale, in proporzione.
+private struct BarraParti: View {
+    let voci: [Cifra]
+
+    var body: some View {
+        let parti = voci.compactMap(\.parte)
+        let totale = parti.map(\.peso).reduce(0, +)
+        // Con un rimborso più grande degli addebiti le proporzioni non hanno senso.
+        if parti.count > 1, parti.allSatisfy({ $0.peso > 0 }) {
+            GeometryReader { spazio in
+                let libero = spazio.size.width - CGFloat(parti.count - 1) * 3
+                HStack(spacing: 3) {
+                    ForEach(parti.indices, id: \.self) { numero in
+                        Rectangle().fill(parti[numero].colore)
+                            .frame(width: numero == parti.count - 1 ? nil : max(5, libero * CGFloat(parti[numero].peso) / CGFloat(totale)))
+                    }
+                }
+            }
+            .frame(height: 12)
+            .clipShape(.capsule)
+            .accessibilityHidden(true)
+        }
+    }
+}
+
 /// Poche cifre in fila, ognuna con la sua etichetta. Dentro una frase si perderebbero.
 struct Cifre: View {
     private let voci: [Cifra]
-    private let colore: Color
+    private let colore: Color?
     private let colorino: Color
 
-    init(_ voci: [Cifra], colore: Color = .testo, etichette: Color = .testoSecondario) {
+    /// `colore` vale per tutte, per esempio sulla scheda blu.
+    init(_ voci: [Cifra], colore: Color? = nil, etichette: Color = .testoSecondario) {
         self.voci = voci
         self.colore = colore
         colorino = etichette
@@ -138,25 +174,14 @@ struct Cifre: View {
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .top, spacing: 0) {
-                ForEach(voci.indices, id: \.self) { numero in
-                    if numero > 0 { Spacer(minLength: 14) }
-                    VStack(alignment: .leading, spacing: 1) {
-                        valore(voci[numero])
-                        etichetta(voci[numero])
-                    }
-                    .fixedSize()
-                    .accessibilityElement(children: .combine)
-                }
-                // Due sole voci restano vicine, senza correre ai bordi.
-                if voci.count < 3 { Spacer(minLength: 0) }
-            }
+            inFila(.title3.bold())
+            inFila(.headline)
             VStack(spacing: 8) {
                 ForEach(voci.indices, id: \.self) { numero in
                     HStack {
                         etichetta(voci[numero])
                         Spacer(minLength: 8)
-                        valore(voci[numero])
+                        valore(voci[numero], .headline)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -164,8 +189,32 @@ struct Cifre: View {
         }
     }
 
-    private func valore(_ voce: Cifra) -> some View { Text(voce.valore).font(.headline).monospacedDigit().foregroundStyle(colore) }
-    private func etichetta(_ voce: Cifra) -> some View { voce.etichetta.font(.footnote).foregroundStyle(colorino) }
+    private func inFila(_ carattere: Font) -> some View {
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(voci.indices, id: \.self) { numero in
+                if numero > 0 { Spacer(minLength: 14) }
+                VStack(alignment: .leading, spacing: 2) {
+                    valore(voci[numero], carattere)
+                    etichetta(voci[numero])
+                }
+                .fixedSize()
+                .accessibilityElement(children: .combine)
+            }
+            // Due sole voci restano vicine, senza correre ai bordi.
+            if voci.count < 3 { Spacer(minLength: 0) }
+        }
+    }
+
+    private func valore(_ voce: Cifra, _ carattere: Font) -> some View {
+        Text(voce.valore).font(carattere).monospacedDigit().foregroundStyle(colore ?? voce.colore)
+    }
+
+    private func etichetta(_ voce: Cifra) -> some View {
+        HStack(spacing: 5) {
+            if let parte = voce.parte { Circle().fill(parte.colore).frame(width: 9, height: 9).accessibilityHidden(true) }
+            voce.etichetta.font(.footnote).foregroundStyle(colorino)
+        }
+    }
 }
 
 /// Etichetta a sinistra, valore in evidenza a destra.
@@ -346,7 +395,7 @@ struct StileTenue: ButtonStyle {
     }
 }
 
-/// Un modo di cominciare: largo quanto lo spazio che ha, con il simbolo in evidenza.
+/// Un modo di cominciare, accanto al campo da scrivere: si vede più degli altri pulsanti.
 struct StileIngresso: ButtonStyle {
     @Environment(\.isEnabled) private var attivo
 
@@ -354,8 +403,10 @@ struct StileIngresso: ButtonStyle {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Color.accentColor)
-            .padding(.horizontal, 12)
-            .frame(maxWidth: .infinity, minHeight: 50)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
             .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 14, style: .continuous))
             .opacity(configuration.isPressed || !attivo ? 0.55 : 1)
             .contentShape(.rect)

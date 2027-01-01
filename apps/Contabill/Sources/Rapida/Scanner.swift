@@ -3,13 +3,7 @@ import VisionKit
 
 /// La fotocamera per documenti di sistema: trova i bordi e raddrizza da sola.
 struct Scanner: UIViewControllerRepresentable {
-    static var disponibile: Bool {
-        #if DEBUG
-        // Nel simulatore non c'è, ma nelle immagini delle schermate si deve vedere.
-        if Esempio.attivo { return true }
-        #endif
-        return VNDocumentCameraViewController.isSupported
-    }
+    static var disponibile: Bool { VNDocumentCameraViewController.isSupported }
 
     let fatto: (UIImage) -> Void
     @Environment(\.dismiss) private var chiudi

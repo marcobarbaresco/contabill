@@ -39,9 +39,12 @@ struct AddebitiView: View {
 
     /// Di che cosa è fatto il totale. Se è tutto dello stesso tipo non serve dirlo.
     private func cifre(_ totale: Totale) -> [Cifra] {
-        let parti = [(Cifra("Confermati", totale.confermato.testo), totale.confermato), (Cifra("Da confermare", totale.daConfermare.testo), totale.daConfermare),
-                     (Cifra("Previsti", totale.previsto.testo), totale.previsto)].filter { $0.1 != .zero }
-        return parti.count > 1 ? parti.map(\.0) : []
+        let parti = [
+            Cifra("Confermati", totale.confermato.testo, colore: .dato, parte: (.dato, totale.confermato.centesimi)),
+            Cifra("Da confermare", totale.daConfermare.testo, colore: .scadenza, parte: (.scadenza, totale.daConfermare.centesimi)),
+            Cifra("Previsti", totale.previsto.testo, colore: .testoSecondario, parte: (.barra, totale.previsto.centesimi)),
+        ].filter { $0.parte?.peso != 0 }
+        return parti.count > 1 ? parti : []
     }
 
     private func vuoto(_ libro: Libro) -> some View {
