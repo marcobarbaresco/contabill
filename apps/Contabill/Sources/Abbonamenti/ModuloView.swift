@@ -138,47 +138,47 @@ struct ModuloView: View {
                         frase = nuova.replacingOccurrences(of: "\n", with: " ")
                         fuoco = nil
                     }
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 12) {
-                        testoEsito
-                        Spacer(minLength: 0)
-                        menuRicevuta
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        testoEsito
-                        menuRicevuta
+                if let esito {
+                    HStack(spacing: 8) {
+                        if lettura == .inCorso { ProgressView().controlSize(.small) }
+                        Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
                     }
                 }
             }
             .padding(.vertical, 4)
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Oppure parti da una ricevuta").font(.subheadline).foregroundStyle(.testoSecondario)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { ingressiRicevuta }
+                    VStack(spacing: 10) { ingressiRicevuta }
+                }
+            }
+            .padding(.vertical, 6)
         }
     }
 
-    private var testoEsito: some View {
-        Text(esito).font(.footnote.weight(.semibold)).foregroundStyle(lettura == .senzaEsito ? .scadenza : .dato)
+    @ViewBuilder private var ingressiRicevuta: some View {
+        if Scanner.disponibile { ingresso("Scansiona", Simbolo.scansiona) { scansiona = true } }
+        ingresso("Scegli una foto", Simbolo.foto) { scegliFoto = true }
     }
 
-    private var menuRicevuta: some View {
-        Menu {
-            if Scanner.disponibile { Button("Scansiona un foglio", systemImage: Simbolo.scansiona) { scansiona = true } }
-            Button("Scegli un’immagine", systemImage: Simbolo.foto) { scegliFoto = true }
-        } label: {
+    private func ingresso(_ titolo: LocalizedStringKey, _ simbolo: String, _ azione: @escaping () -> Void) -> some View {
+        Button(action: azione) {
             // Non un'etichetta: negli elenchi riserva al simbolo una colonna intera.
             HStack(spacing: 8) {
-                Image(systemName: Simbolo.ricevuta).accessibilityHidden(true)
-                Text("Ricevuta")
+                Image(systemName: simbolo).font(.title3).accessibilityHidden(true)
+                Text(titolo).lineLimit(1).fixedSize()
             }
         }
-        .menuStyle(.button)
-        .buttonStyle(StileTenue(testo: .testo))
+        .buttonStyle(StileIngresso())
         .disabled(lettura == .inCorso)
     }
 
-    private var esito: LocalizedStringKey {
+    private var esito: LocalizedStringKey? {
         switch lettura {
         case .inCorso: "Sto leggendo…"
         case .senzaEsito: "Non ho trovato prezzo o servizio. Compila i campi qui sotto."
-        case .ferma: compilati > 0 ? "\(compilati) campi compilati, controllali" : ""
+        case .ferma: compilati > 0 ? "\(compilati) campi compilati, controllali" : nil
         }
     }
 
@@ -320,6 +320,7 @@ struct ModuloView: View {
             } label: {
                 RigaValore(etichetta: "Si rinnova", valore: bozza.modulo.frequenza.nome)
             }
+            if let costoMedio { RigaValore(etichetta: costoMedio.etichetta, valore: costoMedio.importo.testo, colore: .dato) }
             DatePicker(selection: campo(\.modulo.inizio, .inizio).comeData, displayedComponents: .date) {
                 Text("Dal").foregroundStyle(.testoSecondario)
             }
@@ -338,19 +339,26 @@ struct ModuloView: View {
                     Text("Primo addebito").foregroundStyle(.testoSecondario)
                 }
             }
+        } piede: {
+            if let conseguenze { Text(conseguenze) }
         }
     }
 
-    /// Quanto costa in un anno e cosa succederà salvando.
-    private var riepilogo: String? {
+    /// Quanto costa in un anno o, per chi paga una volta l'anno, quanto pesa al mese.
+    private var costoMedio: (etichetta: LocalizedStringKey, importo: Euro)? {
         let modulo = bozza.completa
-        guard modulo.problemi.isEmpty, let annuo = modulo.costoAnnuo else { return nil }
-        let costo = String(localized: "In un anno sono \(annuo.testo).")
-        guard modifica == nil else { return costo }
+        guard (modulo.costo?.euro ?? .zero) > .zero else { return nil }
+        return modulo.frequenza == .annuale ? modulo.costoMensile.map { ("In media al mese", $0) } : modulo.costoAnnuo.map { ("In un anno", $0) }
+    }
+
+    /// Cosa succederà salvando un abbonamento nuovo.
+    private var conseguenze: String? {
+        let modulo = bozza.completa
+        guard modifica == nil, modulo.problemi.isEmpty else { return nil }
         let oggi = modello.libro.oggi, primo = modulo.primoAddebito
-        guard primo <= oggi else { return costo + " " + String(localized: "Il primo addebito compare \(primo.conArticolo).") }
+        guard primo <= oggi else { return String(localized: "Il primo addebito compare \(primo.conArticolo).") }
         let passati = modulo.frequenza.date(da: primo, in: primo...oggi).count
-        return costo + " " + String(localized: "Ricostruisco \(passati) addebiti passati, da confermare.")
+        return String(localized: "Ricostruisco \(passati) addebiti passati, da confermare.")
     }
 
     // MARK: Pagamento, avvisi e tag
@@ -361,26 +369,14 @@ struct ModuloView: View {
             NavigationLink {
                 SceltaMetodo(scelta: campo(\.modulo.metodo, .metodo))
             } label: {
-                RigaValore(etichetta: "Pagato con", valore: libro.nomeMetodo(bozza.modulo.metodo) ?? String(localized: "Non indicato"))
+                RigaMetodo(metodo: bozza.modulo.metodo, libro: libro)
             }
             RigaScelta("Avvisami", [Int?](arrayLiteral: nil, 0, 1, 2, 3, 7, 14, 30).map { ($0, anticipoScritto($0)) }, $bozza.modulo.avviso)
             NavigationLink {
                 SceltaTag(scelti: campo(\.modulo.tag, .tag))
             } label: {
-                LabeledContent {
-                    let nomi = libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome)
-                    if nomi.isEmpty {
-                        Text("Nessuno").fontWeight(.semibold).foregroundStyle(.testo)
-                    } else {
-                        HStack(spacing: 6) { ForEach(nomi.prefix(2), id: \.self) { Pillola(testo: $0) } ; if nomi.count > 2 { Text(verbatim: "+\(nomi.count - 2)") } }
-                            .foregroundStyle(.testo)
-                    }
-                } label: {
-                    Text("Tag").foregroundStyle(.testoSecondario)
-                }
+                RigaTag(nomi: libro.tag.filter { bozza.modulo.tag.contains($0.id) }.map(\.nome))
             }
-        } piede: {
-            if let riepilogo { Text(riepilogo) }
         }
     }
 

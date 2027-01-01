@@ -60,6 +60,12 @@ extension DataCivile {
         }
     }
 
+    /// 3 gennaio, tra 7 giorni. Vicino a oggi basta la parola.
+    func conAttesa(oggi: DataCivile) -> String {
+        let attesa = giorni(da: oggi)
+        return attesa > 1 ? "\(breve(oggi: oggi)), " + String(localized: "tra \(attesa) giorni") : relativa(oggi: oggi)
+    }
+
     /// Per «entro il 5 gennaio», «entro l'8 gennaio». In inglese non c'è articolo.
     var conArticolo: String { Self.inItaliano ? articolo + giornoMese : giornoMese }
 

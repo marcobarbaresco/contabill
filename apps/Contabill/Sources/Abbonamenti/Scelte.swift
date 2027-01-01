@@ -57,12 +57,14 @@ private struct ElencoDiValori<Valore: Hashable>: View {
 /// Una voce da toccare, con la spunta se è quella scelta.
 struct RigaSpunta: View {
     let nome: String
+    var simbolo: String?
     let scelta: Bool
     let azione: () -> Void
 
     var body: some View {
         Button(action: azione) {
             HStack {
+                if let simbolo { Image(systemName: simbolo).foregroundStyle(.dato).frame(width: 30, alignment: .leading).accessibilityHidden(true) }
                 Text(nome).foregroundStyle(.testo)
                 Spacer()
                 if scelta { Image(systemName: Simbolo.scelto).fontWeight(.semibold).foregroundStyle(Color.accentColor) }
@@ -203,10 +205,10 @@ struct SceltaMetodo: View {
             Riquadro {
                 RigaSpunta(nome: String(localized: "Non indicato"), scelta: scelta == nil) { scegli(nil) }
                 ForEach(modello.libro.metodi) { metodo in
-                    RigaSpunta(nome: metodo.nome, scelta: metodo.id == scelta) { scegli(metodo.id) }
+                    RigaSpunta(nome: metodo.nome, simbolo: metodo.simbolo, scelta: metodo.id == scelta) { scegli(metodo.id) }
                 }
                 NuovaVoce(suggerimento: "Nuovo metodo") { nome in
-                    let nuovo = MetodoPagamento(nome: nome)
+                    let nuovo = MetodoPagamento(nome: nome, tipo: .init(dalNome: nome))
                     let fatto: Void? = modello.esegui { $0.metodi.metti(nuovo, il: $1.adesso) }
                     if fatto != nil { scegli(nuovo.id) }
                 }

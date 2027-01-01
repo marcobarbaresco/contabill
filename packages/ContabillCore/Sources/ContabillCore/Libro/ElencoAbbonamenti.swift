@@ -13,6 +13,11 @@ public struct VoceAbbonamento: Identifiable, Hashable, Sendable {
 
     public var id: UUID { abbonamento.id }
 
+    /// Quanto costa in un anno, al prezzo di oggi.
+    public var costoAnnuo: Euro? { costo?.inUnAnno(abbonamento.frequenza) }
+    /// Quanto pesa in media ogni mese.
+    public var costoMensile: Euro? { costo?.inUnMese(abbonamento.frequenza) }
+
     /// La data che decide la posizione nell'elenco.
     var riferimento: DataCivile {
         switch stato {
@@ -29,6 +34,7 @@ public struct ElencoAbbonamenti: Hashable, Sendable {
     public let inPausa: [VoceAbbonamento]
     public let terminati: [VoceAbbonamento]
     public let costoMensile: Euro
+    public let costoAnnuo: Euro
     public let attivi: Int
 
     public var vuoto: Bool {
@@ -77,7 +83,7 @@ extension Libro {
             entro7Giorni: aperti.filter { $0.riferimento <= limite },
             piuAvanti: aperti.filter { $0.riferimento > limite },
             inPausa: inPausa, terminati: Array(terminati),
-            costoMensile: costoMensile(di: scelti),
+            costoMensile: costoMensile(di: scelti), costoAnnuo: costoAnnuo(di: scelti),
             attivi: aperti.count { $0.stato == .attivo }
         )
     }

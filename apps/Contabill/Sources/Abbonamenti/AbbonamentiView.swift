@@ -20,7 +20,8 @@ struct AbbonamentiView: View {
         List(selection: $scelti) {
             if !elenco.vuoto {
                 Intestazione(cifra: "\(elenco.costoMensile.testo) \(Frequenza.mensile.dopoIlPrezzo)",
-                             nota: String(localized: "\(elenco.attivi) attivi. Gli annuali contano per un dodicesimo"))
+                             nota: String(localized: "Gli annuali contano per un dodicesimo"),
+                             cifre: [Cifra("In un anno", elenco.costoAnnuo.testo), Cifra("Attivi", String(elenco.attivi))])
             }
             sezioni(elenco, libro)
         }
@@ -42,7 +43,7 @@ struct AbbonamentiView: View {
             sezione(Text("Entro 7 giorni"), elenco.entro7Giorni, libro)
             sezione(elenco.entro7Giorni.isEmpty ? Text("In ordine di scadenza") : Text("Più avanti"), elenco.piuAvanti, libro)
         case .costo:
-            sezione(Text("Dal più caro"), (elenco.entro7Giorni + elenco.piuAvanti).sorted { $0.costoAnnuo > $1.costoAnnuo }, libro)
+            sezione(Text("Dal più caro"), (elenco.entro7Giorni + elenco.piuAvanti).sorted { ($0.costoAnnuo ?? .zero) > ($1.costoAnnuo ?? .zero) }, libro)
         case .nome:
             sezione(Text("In ordine alfabetico"), (elenco.entro7Giorni + elenco.piuAvanti).sorted { $0.servizio.nome.normalizzata < $1.servizio.nome.normalizzata }, libro)
         }
@@ -145,10 +146,6 @@ struct AbbonamentiView: View {
         modello.esegui(operazione)
         withAnimation { modifica = .inactive }
     }
-}
-
-extension VoceAbbonamento {
-    fileprivate var costoAnnuo: Decimal { (costo?.euro.decimale ?? 0) * abbonamento.frequenza.volteAllAnno }
 }
 
 /// Le voci di un menu in cui se ne possono scegliere più d'una.

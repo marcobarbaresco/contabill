@@ -14,7 +14,8 @@ struct AddebitiView: View {
         let libro = modello.libro
         let elenco = libro.elenco(navigazione.filtro)
         List(selection: $scelti) {
-            if !elenco.mesi.isEmpty { Intestazione(cifra: elenco.totale.tutto.testo, nota: nota(elenco, libro)) }
+            if !elenco.mesi.isEmpty { Intestazione(cifra: elenco.totale.tutto.testo, nota: navigazione.filtro.periodo.descrizione(elenco.giorni, oggi: libro.oggi),
+                                                       cifre: cifre(elenco.totale)) }
             ForEach(elenco.mesi) { mese in
                 Riquadro(Text(mese.mese.nome(oggi: libro.oggi)), valore: mese.totale.tutto.testo) {
                     ForEach(mese.voci) { voce in
@@ -36,11 +37,11 @@ struct AddebitiView: View {
         .sheet(isPresented: $scegliDate) { SceltaDate(filtro: $navigazione.filtro).environment(\.inFoglio, true) }
     }
 
-    private func nota(_ elenco: ElencoAddebiti, _ libro: Libro) -> String {
-        var parti = [navigazione.filtro.periodo.descrizione(elenco.giorni, oggi: libro.oggi)]
-        if elenco.totale.previsto != .zero { parti.append(String(localized: "\(elenco.totale.previsto.testo) previsti")) }
-        if elenco.totale.daConfermare != .zero { parti.append(String(localized: "\(elenco.totale.daConfermare.testo) da confermare")) }
-        return parti.joined(separator: ", ")
+    /// Di che cosa è fatto il totale. Se è tutto dello stesso tipo non serve dirlo.
+    private func cifre(_ totale: Totale) -> [Cifra] {
+        let parti = [(Cifra("Confermati", totale.confermato.testo), totale.confermato), (Cifra("Da confermare", totale.daConfermare.testo), totale.daConfermare),
+                     (Cifra("Previsti", totale.previsto.testo), totale.previsto)].filter { $0.1 != .zero }
+        return parti.count > 1 ? parti.map(\.0) : []
     }
 
     private func vuoto(_ libro: Libro) -> some View {

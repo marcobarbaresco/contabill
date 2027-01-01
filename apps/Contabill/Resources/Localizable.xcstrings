@@ -45,28 +45,6 @@
         }
       }
     },
-    "%@ già addebitati, %@ entro %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%1$@ already charged, %2$@ due by %3$@"
-          }
-        }
-      }
-    },
-    "%@ previsti" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ expected"
-          }
-        }
-      }
-    },
     "%@ scade a %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -345,47 +323,6 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld addebiti da confermare"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld attivi. Gli annuali contano per un dodicesimo" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld active. Yearly ones count for a twelfth"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld active. Yearly ones count for a twelfth"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld attivo. Gli annuali contano per un dodicesimo"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld attivi. Gli annuali contano per un dodicesimo"
                 }
               }
             }
@@ -690,6 +627,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Subscriptions"
+          }
+        }
+      }
+    },
+    "Abbonato da" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Subscribed since"
           }
         }
       }
@@ -1134,6 +1082,17 @@
         }
       }
     },
+    "Attivi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active"
+          }
+        }
+      }
+    },
     "attivo" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1141,17 +1100,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "active"
-          }
-        }
-      }
-    },
-    "attivo da %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "active since %@"
           }
         }
       }
@@ -1791,17 +1739,6 @@
         }
       }
     },
-    "disdetto, attivo fino %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "cancelled, active until %@"
-          }
-        }
-      }
-    },
     "Disdici" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1945,6 +1882,17 @@
         }
       }
     },
+    "Entro %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By %@"
+          }
+        }
+      }
+    },
     "Entro 7 giorni" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2077,6 +2025,17 @@
         }
       }
     },
+    "Già addebitati" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Already charged"
+          }
+        }
+      }
+    },
     "Gli addebiti già confermati non cambiano mai." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2095,6 +2054,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Past charges stay paid with this method."
+          }
+        }
+      }
+    },
+    "Gli annuali contano per un dodicesimo" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yearly ones count for a twelfth"
           }
         }
       }
@@ -2352,6 +2322,17 @@
         }
       }
     },
+    "In media al mese" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Monthly average"
+          }
+        }
+      }
+    },
     "In ordine alfabetico" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2407,13 +2388,13 @@
         }
       }
     },
-    "in pausa, riprende %@" : {
+    "In pausa, riprende %@" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "paused, resumes %@"
+            "value" : "Paused, resumes on %@"
           }
         }
       }
@@ -2440,24 +2421,13 @@
         }
       }
     },
-    "in prova fino %@" : {
+    "In un anno" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "trial until %@"
-          }
-        }
-      }
-    },
-    "In un anno sono %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That’s %@ a year."
+            "value" : "Per year"
           }
         }
       }
@@ -3144,6 +3114,17 @@
         }
       }
     },
+    "Oppure parti da una ricevuta" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Or start from a receipt"
+          }
+        }
+      }
+    },
     "Ora degli avvisi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3694,17 +3675,6 @@
         }
       }
     },
-    "Ricevuta" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Receipt"
-          }
-        }
-      }
-    },
     "Ricostruisco %lld addebiti passati, da confermare." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3889,13 +3859,13 @@
         }
       }
     },
-    "Scansiona un foglio" : {
+    "Scansiona" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Scan a document"
+            "value" : "Scan"
           }
         }
       }
@@ -3955,13 +3925,13 @@
         }
       }
     },
-    "Scegli un’immagine" : {
+    "Scegli una foto" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Choose an image"
+            "value" : "Choose a photo"
           }
         }
       }
@@ -4271,17 +4241,6 @@
         }
       }
     },
-    "terminato %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ended %@"
-          }
-        }
-      }
-    },
     "Terra" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4322,6 +4281,47 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Clear filters"
+          }
+        }
+      }
+    },
+    "tra %lld giorni" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tra %lld giorno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "tra %lld giorni"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld day"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "in %lld days"
+                }
+              }
+            }
           }
         }
       }

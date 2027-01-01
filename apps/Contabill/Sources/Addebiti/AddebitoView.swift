@@ -75,10 +75,10 @@ struct AddebitoView: View {
                 }
                 Riquadro {
                     NavigationLink { SceltaMetodo(scelta: $metodo) } label: {
-                        RigaValore(etichetta: "Pagato con", valore: libro.nomeMetodo(metodo) ?? String(localized: "Non indicato"))
+                        RigaMetodo(metodo: metodo, libro: libro)
                     }
                     NavigationLink { SceltaTag(scelti: $tag) } label: {
-                        RigaValore(etichetta: "Tag", valore: libro.tag.filter { tag.contains($0.id) }.map(\.nome).joined(separator: ", ").nonVuoto ?? String(localized: "Nessuno"))
+                        RigaTag(nomi: libro.tag.filter { tag.contains($0.id) }.map(\.nome))
                     }
                     TextField("Nota", text: $nota, axis: .vertical).lineLimit(1...4)
                 }
@@ -132,8 +132,4 @@ struct AddebitoView: View {
         }
         if fatto != nil { chiudi() }
     }
-}
-
-extension String {
-    var nonVuoto: String? { isEmpty ? nil : self }
 }

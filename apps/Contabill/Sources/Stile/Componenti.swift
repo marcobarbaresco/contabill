@@ -88,20 +88,84 @@ struct Testata<Contenuto: View>: View {
     }
 }
 
-/// Una cifra grande in cima a un elenco, con la sua spiegazione.
+/// Una cifra grande in cima a un elenco, con la sua spiegazione e ciò che la compone.
 struct Intestazione: View {
     let cifra: String
     let nota: String
+    var cifre: [Cifra] = []
 
     var body: some View {
         Testata {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(cifra).font(.title.bold()).cifra(.dato)
-                Text(nota).font(.subheadline).foregroundStyle(.testoSecondario)
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(cifra).font(.title.bold()).cifra(.dato)
+                    Text(nota).font(.subheadline).foregroundStyle(.testoSecondario)
+                }
+                .accessibilityElement(children: .combine)
+                if !cifre.isEmpty { Cifre(cifre) }
             }
-            .accessibilityElement(children: .combine)
         }
     }
+}
+
+/// Un valore con la sua etichetta sotto.
+struct Cifra {
+    let etichetta: Text
+    let valore: String
+
+    init(_ etichetta: LocalizedStringKey, _ valore: String) {
+        self.etichetta = Text(etichetta)
+        self.valore = valore
+    }
+
+    init(verbatim etichetta: String, _ valore: String) {
+        self.etichetta = Text(verbatim: etichetta)
+        self.valore = valore
+    }
+}
+
+/// Poche cifre in fila, ognuna con la sua etichetta. Dentro una frase si perderebbero.
+struct Cifre: View {
+    private let voci: [Cifra]
+    private let colore: Color
+    private let colorino: Color
+
+    init(_ voci: [Cifra], colore: Color = .testo, etichette: Color = .testoSecondario) {
+        self.voci = voci
+        self.colore = colore
+        colorino = etichette
+    }
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .top, spacing: 0) {
+                ForEach(voci.indices, id: \.self) { numero in
+                    if numero > 0 { Spacer(minLength: 14) }
+                    VStack(alignment: .leading, spacing: 1) {
+                        valore(voci[numero])
+                        etichetta(voci[numero])
+                    }
+                    .fixedSize()
+                    .accessibilityElement(children: .combine)
+                }
+                // Due sole voci restano vicine, senza correre ai bordi.
+                if voci.count < 3 { Spacer(minLength: 0) }
+            }
+            VStack(spacing: 8) {
+                ForEach(voci.indices, id: \.self) { numero in
+                    HStack {
+                        etichetta(voci[numero])
+                        Spacer(minLength: 8)
+                        valore(voci[numero])
+                    }
+                    .accessibilityElement(children: .combine)
+                }
+            }
+        }
+    }
+
+    private func valore(_ voce: Cifra) -> some View { Text(voce.valore).font(.headline).monospacedDigit().foregroundStyle(colore) }
+    private func etichetta(_ voce: Cifra) -> some View { voce.etichetta.font(.footnote).foregroundStyle(colorino) }
 }
 
 /// Etichetta a sinistra, valore in evidenza a destra.
@@ -109,14 +173,47 @@ struct RigaValore: View {
     let etichetta: LocalizedStringKey
     let valore: String
     var colore: Color = .testo
+    var simbolo: String?
 
     var body: some View {
         LabeledContent {
-            Text(valore).fontWeight(.semibold).monospacedDigit().foregroundStyle(colore).multilineTextAlignment(.trailing)
+            HStack(spacing: 8) {
+                if let simbolo { Image(systemName: simbolo).foregroundStyle(.dato).accessibilityHidden(true) }
+                Text(valore).fontWeight(.semibold).monospacedDigit().foregroundStyle(colore).multilineTextAlignment(.trailing)
+            }
         } label: {
             Text(etichetta).foregroundStyle(.testoSecondario)
         }
         .frame(minHeight: 28)
+    }
+}
+
+/// Con che cosa si paga, con il simbolo del tipo di metodo.
+struct RigaMetodo: View {
+    let metodo: UUID?
+    let libro: Libro
+
+    var body: some View {
+        RigaValore(etichetta: "Pagato con", valore: libro.nomeMetodo(metodo) ?? String(localized: "Non indicato"),
+                   simbolo: metodo.flatMap { libro.dati.metodi[$0]?.simbolo })
+    }
+}
+
+/// Tutti i tag, a capo quando serve: nessuno resta nascosto.
+struct RigaTag: View {
+    let nomi: [String]
+
+    var body: some View {
+        if nomi.isEmpty {
+            RigaValore(etichetta: "Tag", valore: String(localized: "Nessuno"))
+        } else {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Tag").foregroundStyle(.testoSecondario)
+                AFlusso { ForEach(nomi, id: \.self) { Pillola(testo: $0) } }
+            }
+            .padding(.vertical, 4)
+            .accessibilityElement(children: .combine)
+        }
     }
 }
 
@@ -219,27 +316,26 @@ struct PulsantePrincipale: View {
 /// Una pillola con del testo, per i tag.
 struct Pillola: View {
     let testo: String
-    @Environment(\.inFoglio) private var inFoglio
-    var suScheda = false
 
     var body: some View {
         Text(testo)
-            .font(.subheadline.weight(.medium))
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(.dato)
+            .lineLimit(1)
             .padding(.horizontal, 12)
-            .padding(.vertical, 5)
-            .background(suScheda || inFoglio ? Color.tenue : .superficie, in: .capsule)
+            .padding(.vertical, 6)
+            .background(Color.dato.opacity(0.14), in: .capsule)
     }
 }
 
 /// Un pulsante dentro una scheda: visibile, ma meno dell'azione principale.
 struct StileTenue: ButtonStyle {
-    var testo: Color = .accentColor
     @Environment(\.isEnabled) private var attivo
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
-            .foregroundStyle(testo)
+            .foregroundStyle(Color.accentColor)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 14)
@@ -247,6 +343,22 @@ struct StileTenue: ButtonStyle {
             .background(.tenue, in: .capsule)
             .opacity(configuration.isPressed || !attivo ? 0.55 : 1)
             .contentShape(.capsule)
+    }
+}
+
+/// Un modo di cominciare: largo quanto lo spazio che ha, con il simbolo in evidenza.
+struct StileIngresso: ButtonStyle {
+    @Environment(\.isEnabled) private var attivo
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.subheadline.weight(.semibold))
+            .foregroundStyle(Color.accentColor)
+            .padding(.horizontal, 12)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .background(Color.accentColor.opacity(0.12), in: .rect(cornerRadius: 14, style: .continuous))
+            .opacity(configuration.isPressed || !attivo ? 0.55 : 1)
+            .contentShape(.rect)
     }
 }
 
