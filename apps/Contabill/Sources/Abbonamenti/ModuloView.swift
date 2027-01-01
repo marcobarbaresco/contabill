@@ -63,10 +63,11 @@ struct ModuloView: View {
             .navigationTitle(modifica == nil ? "Nuovo abbonamento" : "Modifica")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { barra }
-            .scrollDismissesKeyboard(.interactively)
+            .tastieraChiudibile()
             .navigationDestination(isPresented: $scegliServizio) { sceltaServizio }
             #if DEBUG
             .navigationDestination(isPresented: .constant(Esempio.schermata == "avvisami")) { sceltaAvviso }
+            .onAppear { if Esempio.schermata == "tastiera" { fuoco = .prezzo } }
             #endif
         }
         .interactiveDismissDisabled(bozza != iniziale)

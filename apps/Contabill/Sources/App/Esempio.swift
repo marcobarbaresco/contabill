@@ -37,7 +37,7 @@ enum Esempio {
         case "cerca": navigazione.sezione = .cerca
         case "servizio": navigazione.mostra(servizio: servizio("Netflix"))
         case "prezzi": navigazione.apri(.prezzi(abbonamento("Netflix")))
-        case "nuovo": navigazione.pannello = .nuovo(frase: "")
+        case "nuovo", "tastiera": navigazione.pannello = .nuovo(frase: "")
         case "nuovo-frase":
             let inglese = Locale.current.language.languageCode == .english
             navigazione.pannello = .nuovo(frase: inglese ? "YouTube Premium 13.99 a month from January 2" : "YouTube Premium 13,99 al mese dal 2 gennaio")
