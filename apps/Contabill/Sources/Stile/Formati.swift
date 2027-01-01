@@ -60,6 +60,11 @@ extension DataCivile {
         }
     }
 
+    /// 3 gennaio, o Mar 2024 se è lontano da oggi: per gli spazi stretti.
+    func corta(oggi: DataCivile) -> String {
+        abs(giorni(da: oggi)) > 300 ? scritta(.dateTime.month(.abbreviated).year()).conIniziale : giornoMese
+    }
+
     /// 3 gennaio, tra 7 giorni. Vicino a oggi basta la parola.
     func conAttesa(oggi: DataCivile) -> String {
         let attesa = giorni(da: oggi)

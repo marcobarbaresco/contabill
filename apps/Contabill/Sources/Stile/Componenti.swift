@@ -179,7 +179,7 @@ struct Cifre: View {
             VStack(spacing: 8) {
                 ForEach(voci.indices, id: \.self) { numero in
                     HStack {
-                        etichetta(voci[numero])
+                        etichetta(voci[numero]).fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         valore(voci[numero], .headline)
                     }
@@ -223,6 +223,7 @@ struct RigaValore: View {
     let valore: String
     var colore: Color = .testo
     var simbolo: String?
+    var bollo: Bollo?
 
     var body: some View {
         LabeledContent {
@@ -231,33 +232,78 @@ struct RigaValore: View {
                 Text(valore).fontWeight(.semibold).monospacedDigit().foregroundStyle(colore).multilineTextAlignment(.trailing)
             }
         } label: {
-            Text(etichetta).foregroundStyle(.testoSecondario)
+            EtichettaCampo(etichetta, bollo)
         }
         .frame(minHeight: 28)
     }
 }
 
-/// Con che cosa si paga, con il simbolo del tipo di metodo.
+/// Un simbolo su un quadratino colorato. Nei moduli il colore dice il gruppo, non la riga.
+struct Bollo: View {
+    let simbolo: String
+    let tinta: Tinta
+    @ScaledMetric(relativeTo: .body) private var scala: CGFloat = 1
+
+    init(_ simbolo: String, _ tinta: Tinta) {
+        self.simbolo = simbolo
+        self.tinta = tinta
+    }
+
+    var body: some View {
+        let lato = 29 * min(scala, 1.4)
+        Image(systemName: simbolo)
+            .font(.system(size: lato * 0.5, weight: .semibold))
+            .foregroundStyle(tinta.testo)
+            .frame(width: lato, height: lato)
+            .background(tinta.fondo, in: .rect(cornerRadius: lato * 0.27, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// Il nome di un campo, con il suo simbolo se ne ha uno.
+struct EtichettaCampo: View {
+    private let titolo: LocalizedStringKey
+    private let bollo: Bollo?
+
+    init(_ titolo: LocalizedStringKey, _ bollo: Bollo? = nil) {
+        self.titolo = titolo
+        self.bollo = bollo
+    }
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if let bollo { bollo }
+            // Il separatore parte dal nome, anche se sotto c'è altro.
+            Text(titolo).foregroundStyle(.testoSecondario).alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+        }
+    }
+}
+
+/// Con che cosa si paga, con il simbolo del tipo di metodo: accanto al nome o, nei
+/// moduli, sul bollo.
 struct RigaMetodo: View {
     let metodo: UUID?
     let libro: Libro
+    var tinta: Tinta?
 
     var body: some View {
+        let simbolo = metodo.flatMap { libro.dati.metodi[$0]?.simbolo }
         RigaValore(etichetta: "Pagato con", valore: libro.nomeMetodo(metodo) ?? String(localized: "Non indicato"),
-                   simbolo: metodo.flatMap { libro.dati.metodi[$0]?.simbolo })
+                   simbolo: tinta == nil ? simbolo : nil, bollo: tinta.map { Bollo(simbolo ?? Simbolo.metodi, $0) })
     }
 }
 
 /// Tutti i tag, a capo quando serve: nessuno resta nascosto.
 struct RigaTag: View {
     let nomi: [String]
+    var bollo: Bollo?
 
     var body: some View {
         if nomi.isEmpty {
-            RigaValore(etichetta: "Tag", valore: String(localized: "Nessuno"))
+            RigaValore(etichetta: "Tag", valore: String(localized: "Nessuno"), bollo: bollo)
         } else {
             VStack(alignment: .leading, spacing: 10) {
-                Text("Tag").foregroundStyle(.testoSecondario)
+                EtichettaCampo("Tag", bollo)
                 AFlusso { ForEach(nomi, id: \.self) { Pillola(testo: $0) } }
             }
             .padding(.vertical, 4)

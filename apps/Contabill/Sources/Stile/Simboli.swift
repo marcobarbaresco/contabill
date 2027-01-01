@@ -32,6 +32,15 @@ nonisolated enum Simbolo {
     static let rimborso = "arrow.down.left.circle"
     static let pagina = "safari"
 
+    // I campi della scheda di un abbonamento.
+    static let importo = "eurosign"
+    static let prova = "gift"
+    static let primoAddebito = "calendar.badge.clock"
+    static let preavviso = "hourglass"
+    static let impegno = "doc.text"
+    static let note = "note.text"
+    static let scegli = "chevron.up.chevron.down"
+
     static let ricevuta = "camera"
     static let scansiona = "doc.viewfinder"
     static let foto = "photo"
@@ -52,6 +61,7 @@ nonisolated enum Simbolo {
     static let tutti = [
         riepilogo, abbonamenti, addebiti, cerca, aggiungi, calendario, impostazioni, filtri, esporta, importa, altro, scelto, selezione, chiudi,
         modifica, elimina, destra, sinistra, conferma, disdici, annulla, pausa, riprendi, prezzo, rimborso, pagina, ricevuta, scansiona, foto,
+        importo, prova, primoAddebito, preavviso, impegno, note, scegli,
         categorie, tag, metodi, conto, borsellino, telefono, altroMetodo, avvisi, blocco, copie, attenzione, lucchetto,
     ]
 }
