@@ -50,6 +50,23 @@ final class EsportazioneTests: XCTestCase {
         XCTAssertEqual(try copia.file(), try riletta.file(), "A parità di dati il file è identico")
     }
 
+    func testLeCopieDellaPrimaVersioneSiLeggonoAncora() throws {
+        var dati = Dati()
+        for (nome, giorni) in [("A", 2), ("B", 7), ("C", 30)] {
+            dati.aggiungi(.prova(nome, dal: "2026-06-03") { $0.avviso = .giorni(giorni); $0.preavviso = .giorni(giorni) }, Momento("2026-12-27"))
+        }
+        // Com'era scritta la versione 1: un numero di giorni, e zero per nessun preavviso.
+        var testo = String(decoding: try CopiaDiSicurezza(dati, creata: Date()).file(), as: UTF8.self)
+        testo.replace(/\{\s*"quante" : (\d+),\s*"unita" : "giorno"\s*\}/) { $0.1 }
+        testo = testo.replacingOccurrences(of: "\"preavviso\" : 2", with: "\"preavviso\" : 0").replacingOccurrences(of: "\"versione\" : 2", with: "\"versione\" : 1")
+        XCTAssertTrue(testo.contains("\"avviso\" : 30"))
+
+        let letti = try CopiaDiSicurezza(file: Data(testo.utf8)).dati
+        func abbonamento(_ nome: String) -> Abbonamento { letti.abbonamenti.righe.first { $0.servizio == letti.servizio(chiamato: nome)?.id }! }
+        XCTAssertEqual(["A", "B", "C"].map { abbonamento($0).avviso }, [.giorni(2), .settimane(1), .giorni(30)])
+        XCTAssertEqual(["A", "B", "C"].map { abbonamento($0).preavviso }, [nil, .settimane(1), .giorni(30)])
+    }
+
     func testCopieDaRifiutare() throws {
         XCTAssertThrowsError(try CopiaDiSicurezza(file: Data("ciao".utf8))) { XCTAssertEqual($0 as? CopiaDiSicurezza.Errore, .nonRiconosciuta) }
         XCTAssertThrowsError(try CopiaDiSicurezza(file: Data(#"{"app":"altro","versione":1}"#.utf8)))

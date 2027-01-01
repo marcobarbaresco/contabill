@@ -54,6 +54,8 @@ numero o una data sta in `ContabillCore` e ha un test.
 - Un rimborso è un addebito negativo. Un addebito può dividersi tra più servizi.
 - Importi in centesimi interi con la valuta. Date senza ora né fuso orario.
 - Un rinnovo del 31 cade a fine mese in quelli corti, poi torna al 31.
+- Avvisi e preavvisi tengono la loro unità (`Durata`): un mese non è 30 giorni. Le ore si
+  contano da quando comincia il giorno del rinnovo, o da quando finisce quello del termine.
 - Il futuro si calcola, il passato si salva, una sola volta.
 - Ogni riga ha identificativo generato sul telefono, data di modifica e
   cancellazione reversibile.

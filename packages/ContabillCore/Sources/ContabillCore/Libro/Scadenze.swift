@@ -74,6 +74,9 @@ public struct Avviso: Identifiable, Hashable, Sendable {
     public let abbonamento: UUID
     /// Il giorno in cui avvisare.
     public let giorno: DataCivile
+    /// L'ora precisa, in minuti dalla mezzanotte, se l'anticipo è in ore. Altrimenti
+    /// vale quella scelta nelle impostazioni.
+    public let minuti: Int?
     /// Il giorno del rinnovo, del termine o della fine della prova.
     public let data: DataCivile
     /// Il rinnovo che si evita disdicendo in tempo.
@@ -96,10 +99,14 @@ extension Libro {
             guard let anticipo = abbonamento.avviso, dati.servizi[abbonamento.servizio] != nil else { continue }
 
             func aggiungi(_ tipo: Avviso.Tipo, data: DataCivile, rinnovo: DataCivile) {
-                let giorno = data.aggiungendo(giorni: -anticipo)
+                // Un rinnovo avviene quando comincia il suo giorno, un termine scade
+                // quando il suo finisce: è da lì che si contano le ore.
+                let inOre = anticipo.unita == .ora
+                let giorno = (inOre && tipo != .rinnovo ? data.aggiungendo(giorni: 1) : data).prima(di: anticipo)
+                let minuti = inOre ? (24 - anticipo.quante % 24) % 24 * 60 : nil
                 guard giorno >= oggi, let costo = costo(di: abbonamento, il: rinnovo) else { return }
                 esito.append(Avviso(tipo: tipo, servizio: abbonamento.servizio, abbonamento: abbonamento.id,
-                                    giorno: giorno, data: data, rinnovo: rinnovo, costo: costo))
+                                    giorno: giorno, minuti: minuti, data: data, rinnovo: rinnovo, costo: costo))
             }
 
             // Di prove e disdette si avvisa contando dall'ultimo giorno utile.
@@ -117,7 +124,22 @@ extension Libro {
                 if !giaAvvisato { aggiungi(.rinnovo, data: rinnovo.data, rinnovo: rinnovo.data) }
             }
         }
-        return Array(esito.sorted { ($0.giorno, $0.id) < ($1.giorno, $1.id) }.prefix(massimo))
+        return Array(esito.sorted { ($0.giorno, $0.minuti ?? 0, $0.id) < ($1.giorno, $1.minuti ?? 0, $1.id) }.prefix(massimo))
+    }
+}
+
+extension Dati {
+    /// Il primo avviso che arriverebbe salvando la scheda così com'è.
+    public func primoAvviso(con modulo: ModuloAbbonamento, modificando id: UUID? = nil, _ quando: Momento) -> Avviso? {
+        var prova = self
+        let abbonamento: UUID
+        if let id {
+            abbonamento = id
+            prova.modifica(id, con: modulo, .ancheIlPassato, quando)
+        } else {
+            abbonamento = prova.aggiungi(modulo, quando).abbonamento
+        }
+        return Libro(prova, oggi: quando.oggi).avvisi(massimo: .max).first { $0.abbonamento == abbonamento }
     }
 }
 

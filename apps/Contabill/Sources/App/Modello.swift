@@ -27,6 +27,8 @@ final class Modello {
         apri()
     }
 
+    var quando: Momento { Self.adesso }
+
     /// L'ora attuale. Con i dati di esempio il tempo è fermo.
     private static var adesso: Momento {
         #if DEBUG

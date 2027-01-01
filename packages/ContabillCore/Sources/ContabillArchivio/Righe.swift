@@ -97,17 +97,21 @@ extension Servizio: RigaSQL {
 extension Abbonamento: RigaSQL {
     static let tabella = "abbonamento"
     static let colonne = ["servizio_id", "ogni", "unita", "inizio", "fine_prova", "preavviso", "impegno", "impegno_si_rinnova",
-                          "metodo_id", "avviso", "disdetto_il", "attivo_fino"]
+                          "metodo_id", "avviso", "disdetto_il", "attivo_fino", "preavviso_unita", "avviso_unita"]
     var valori: [Valore] {
         [.testo(servizio.uuidString), .intero(frequenza.ogni), .testo(frequenza.unita.rawValue), .testo(inizio.iso), Valore(fineProva?.iso),
-         .intero(preavviso), Valore(impegno), Valore(impegnoSiRinnova), Valore(metodo?.uuidString), Valore(avviso),
-         Valore(disdettoIl?.iso), Valore(attivoFino?.iso)]
+         .intero(preavviso?.quante ?? 0), Valore(impegno), Valore(impegnoSiRinnova), Valore(metodo?.uuidString), Valore(avviso?.quante),
+         Valore(disdettoIl?.iso), Valore(attivoFino?.iso), unita(preavviso), unita(avviso)]
     }
 
+    private func unita(_ durata: Durata?) -> Valore { .testo((durata?.unita ?? .giorno).rawValue) }
+
     init(id: UUID, _ riga: Lettura, aggiornato: Date, eliminato: Bool) throws {
+        let preavviso = Durata(riga.intero(5) ?? 0, try riga.scelta(12))
+        let unitaAvviso: Durata.Unita = try riga.scelta(13)
         self.init(id: id, servizio: try riga.idObbligatorio(0), frequenza: Frequenza(ogni: riga.intero(1) ?? 1, try riga.scelta(2)),
-                  inizio: try riga.giornoObbligatorio(3), fineProva: riga.giorno(4), preavviso: riga.intero(5) ?? 0,
-                  impegno: riga.intero(6), impegnoSiRinnova: riga.intero(7) == 1, metodo: riga.id(8), avviso: riga.intero(9),
+                  inizio: try riga.giornoObbligatorio(3), fineProva: riga.giorno(4), preavviso: preavviso.quante > 0 ? preavviso : nil,
+                  impegno: riga.intero(6), impegnoSiRinnova: riga.intero(7) == 1, metodo: riga.id(8), avviso: riga.intero(9).map { Durata($0, unitaAvviso) },
                   disdettoIl: riga.giorno(10), attivoFino: riga.giorno(11), aggiornato: aggiornato, eliminato: eliminato)
     }
 }

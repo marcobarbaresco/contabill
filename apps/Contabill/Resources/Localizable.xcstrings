@@ -12,6 +12,28 @@
         }
       }
     },
+    "%@ alle %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ at %2$@"
+          }
+        }
+      }
+    },
+    "%@ prima" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ before"
+          }
+        }
+      }
+    },
     "%@ da confermare" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -516,47 +538,6 @@
         }
       }
     },
-    "%lld giorni prima" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld day before"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld days before"
-                }
-              }
-            }
-          }
-        },
-        "it" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorno prima"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld giorni prima"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "%lld mesi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -598,6 +579,47 @@
         }
       }
     },
+    "%lld ore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ora"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ore"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hour"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld hours"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "%lld servizi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -632,6 +654,88 @@
                 "stringUnit" : {
                   "state" : "translated",
                   "value" : "%lld servizi"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld settimane" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld settimana"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld settimane"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld week"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld weeks"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld anni" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "it" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anno"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld anni"
+                }
+              }
+            }
+          }
+        },
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld year"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld years"
                 }
               }
             }
@@ -1945,13 +2049,13 @@
         }
       }
     },
-    "Entro 7 giorni" : {
+    "Entro una settimana" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Within 7 days"
+            "value" : "Within a week"
           }
         }
       }
@@ -2297,6 +2401,17 @@
         }
       }
     },
+    "Il prossimo arriva %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The next one arrives %@."
+          }
+        }
+      }
+    },
     "Il tuo %@" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2491,6 +2606,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "The backup is from %1$@. Services: %2$lld, charges: %3$lld. It will replace everything that’s here now."
+          }
+        }
+      }
+    },
+    "Le ore si contano dalla mezzanotte in cui comincia il giorno del rinnovo." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours count back from the midnight that starts the renewal day."
           }
         }
       }
@@ -3177,6 +3303,17 @@
         }
       }
     },
+    "Ore" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hours"
+          }
+        }
+      }
+    },
     "Organizza" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3294,6 +3431,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "To avoid the renewal on %1$@, cancel by %2$@."
+          }
+        }
+      }
+    },
+    "Per quanto tempo il contratto ti lega, anche se paghi ogni mese." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "How long the contract binds you, even if you pay monthly."
+          }
+        }
+      }
+    },
+    "Per questo abbonamento non arrivano avvisi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You won’t get reminders for this subscription."
           }
         }
       }
@@ -3595,13 +3754,24 @@
         }
       }
     },
-    "Quanti giorni prima lo scegli in ogni abbonamento." : {
+    "Quanto prima del rinnovo il contratto ti chiede di disdire." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "You choose how many days ahead in each subscription."
+            "value" : "How long before renewal the contract asks you to cancel."
+          }
+        }
+      }
+    },
+    "Quanto prima lo scegli in ogni abbonamento. Quelli in ore arrivano all’ora calcolata, non a questa." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You choose how early in each subscription. Reminders set in hours arrive at their own time, not this one."
           }
         }
       }
@@ -4476,6 +4646,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Unit"
+          }
+        }
+      }
+    },
+    "Un’altra durata" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Another length"
           }
         }
       }

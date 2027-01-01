@@ -22,7 +22,7 @@ extension Abbonamento {
 
     /// Il termine per disdire va messo in evidenza: chi lo perde resta legato a lungo.
     public var termineImportante: Bool {
-        frequenza.lunga || preavviso > 0 || impegno != nil
+        frequenza.lunga || preavviso != nil || impegno != nil
     }
 
     public func stato(oggi: DataCivile) -> StatoAbbonamento {
@@ -61,17 +61,20 @@ extension Abbonamento {
         }
     }
 
+    /// L'ultimo giorno per disdire. Senza preavviso è quello prima dell'addebito.
+    private func ultimoGiorno(prima rinnovo: DataCivile) -> DataCivile {
+        min(rinnovo.prima(di: preavviso ?? .giorni(1)), rinnovo.aggiungendo(giorni: -1))
+    }
+
     /// Entro quando disdire per non pagare ancora.
     ///
     /// Se il termine del prossimo rinnovo è già passato, vale quello successivo.
     /// Con un impegno conta la sua scadenza, non il rinnovo del mese.
     public func termineDisdetta(oggi: DataCivile) -> TermineDisdetta? {
         guard attivoFino == nil else { return nil }
-        // Senza preavviso c'è tempo fino al giorno prima dell'addebito.
-        let anticipo = max(preavviso, 1)
 
         if let fineProva, oggi < fineProva {
-            let entro = fineProva.aggiungendo(giorni: -anticipo)
+            let entro = ultimoGiorno(prima: fineProva)
             if entro >= oggi { return TermineDisdetta(entro: entro, rinnovo: fineProva) }
         }
 
@@ -79,7 +82,7 @@ extension Abbonamento {
             var numero = 1
             while true {
                 let fine = primoAddebito.aggiungendo(mesi: impegno * numero)
-                let entro = fine.aggiungendo(giorni: -anticipo)
+                let entro = ultimoGiorno(prima: fine)
                 if entro >= oggi {
                     return TermineDisdetta(entro: entro, rinnovo: frequenza.prima(da: primoAddebito, non: fine))
                 }
@@ -90,7 +93,7 @@ extension Abbonamento {
 
         var giorno = oggi
         while let rinnovo = prossimaScadenza(dopo: giorno) {
-            let entro = rinnovo.aggiungendo(giorni: -anticipo)
+            let entro = ultimoGiorno(prima: rinnovo)
             if entro >= oggi { return TermineDisdetta(entro: entro, rinnovo: rinnovo) }
             giorno = rinnovo
         }
